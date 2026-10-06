@@ -142,7 +142,7 @@ Append (or replace) the `## Review` section in `wiki/plan.md`:
 **Lock status:** pending
 **Mode:** interactive | --auto
 **Personas run:** eng, security[, design][, dx][, scope]
-**Adversarial reviewer:** <codex | gemini | claude | none — reason>
+**Adversarial reviewer:** <codex | antigravity | claude | none — reason>
 
 ### Findings fixed
 - <persona>: <one-line summary of what was fixed in the plan>

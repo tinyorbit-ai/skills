@@ -178,7 +178,7 @@ Empty files, just to keep the directories in git.
 
 ```yaml
 # forge per-project configuration. See: forge/references/reviewer-agents.md
-reviewer: auto    # auto | codex | gemini | claude | none
+reviewer: auto    # auto | codex | antigravity | claude | none (gemini is a legacy alias)
 ```
 
 ---

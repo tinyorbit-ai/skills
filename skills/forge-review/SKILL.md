@@ -8,7 +8,7 @@ description: Staff-grade review of a just-built forge phase — security, tests,
 The quality gate between building a phase and shipping it. Security, real tests,
 strict types, runtime verification, third-party eyes — then **fixes what it
 finds** and remembers the lesson. The third-party pass is configurable — Codex,
-Gemini, or Claude — via the shared reviewer abstraction
+Antigravity, or Claude — via the shared reviewer abstraction
 (`../forge/references/reviewer-agents.md`).
 
 ## Scope

@@ -6,24 +6,24 @@ agent gets picked, how it's invoked, and what envelope is sent.
 
 The forge driver (the agent reading these skills) and the adversarial reviewer
 (the headless second voice) are deliberately decoupled — you can drive from
-Claude and review with Codex, drive from Codex and review with Gemini, etc.
+Claude and review with Codex, drive from Codex and review with Antigravity, etc.
 
 ## Supported reviewers
 
 | Agent | CLI | Headless invocation | Notes |
 |---|---|---|---|
 | Codex (OpenAI) | `codex` | `codex exec -s read-only --skip-git-repo-check "<prompt>"` | forge's original reviewer |
-| Gemini (Google) | `gemini` | `gemini --approval-mode plan -p "<prompt>"` | Google's CLI agent |
-| Claude (Anthropic) | `claude` | `claude -p --permission-mode plan --model claude-opus-5-5 "<prompt>"` | Different family when Codex or Gemini drives |
+| Antigravity (Google) | `agy` | `agy --mode plan --model gemini-3.1-pro-high --print-timeout 5m -p "<prompt>"` | Select a Google model explicitly; agy also offers Claude |
+| Claude (Anthropic) | `claude` | `claude -p --permission-mode plan --model claude-opus-5-5 "<prompt>"` | Different family when Codex or Antigravity's Google model drives |
 
 The reviewer reads; it never writes. Every invocation carries its read-only flag
-(`-s read-only`, `--approval-mode plan`, `--permission-mode plan`). Never drop it to
+(`-s read-only`, `--mode plan`, `--permission-mode plan`). Never drop it to
 get past an error; a reviewer that can't run read-only is a skipped pass.
 
-**Antigravity** (Google's agent IDE) is supported as a *driver* but not as a
-headless reviewer — its CLI opens an interactive window, not a one-shot pass.
-If you drive forge from within an Antigravity session, the reviewer pass still
-calls out to one of the headless agents above.
+**Antigravity CLI** supports headless reviews through `agy -p`. Use version 1.3.0
+or later for the flags above. The retired `gemini` executable is never used.
+Existing `reviewer: gemini` / `FORGE_REVIEWER=gemini` values are aliases for
+`antigravity`; resolve them to `agy` before probing or invoking a reviewer.
 
 ## Selection — in order
 
@@ -31,9 +31,9 @@ calls out to one of the headless agents above.
    `reviewer: <name>`, use that exactly. If `reviewer: none`, skip the
    independent pass entirely and state so in the report.
 2. **Environment override.** If `FORGE_REVIEWER` is set, use its value.
-3. **Auto-probe (default).** `command -v` in this order: `codex` → `gemini` →
+3. **Auto-probe (default).** `command -v` in this order: `codex` → `agy` →
    `claude`. Pick the first installed CLI whose model family differs from the one
-   driving this run (Claude driving → codex or gemini; Codex driving → gemini or
+   driving this run (Claude driving → codex or Antigravity's Google model; Codex driving → Antigravity or
    claude). An adversary from the driver's own family shares its blind spots.
 4. **None found.** State "no reviewer available — pass skipped" and continue.
    Do not block.
@@ -83,7 +83,7 @@ codex exec -s read-only --skip-git-repo-check "<envelope text> — the artifact 
 the file $ART; read it before answering."
 ```
 
-(Same shape for `gemini --approval-mode plan -p` / `claude -p --permission-mode plan --model claude-opus-5-5`;
+(Same shape for `agy --mode plan --model gemini-3.1-pro-high --print-timeout 5m -p` / `claude -p --permission-mode plan --model claude-opus-5-5`;
 all three can read a file by path.)
 After the call, **verify: exit code 0 AND non-empty output.** Anything else is a
 *skipped* pass — report it as skipped, never as clean.
@@ -95,7 +95,7 @@ After the call, **verify: exit code 0 AND non-empty output.** Anything else is a
 ```yaml
 # forge per-project configuration.
 # See: forge/references/reviewer-agents.md
-reviewer: auto    # auto | codex | gemini | claude | none
+reviewer: auto    # auto | codex | antigravity | claude | none (gemini is a legacy alias)
 ```
 
 `forge-init` scaffolds this file (with `reviewer: auto`) alongside
@@ -109,9 +109,7 @@ plain markdown. To drive forge from a non-Claude agent:
 
 - **Codex CLI:** install via `npx skills add tinyorbit-ai/skills --skill forge`;
   invoke `forge` as a skill from Codex.
-- **Gemini CLI:** `gemini skills add tinyorbit-ai/skills --skill forge` (the
-  `skills` CLI plugs into Gemini the same way).
-- **Antigravity:** install the skills folder into the workspace; Antigravity
+- **Antigravity CLI / IDE:** install the skills folder into `.agents/skills/`; Antigravity
   surfaces `SKILL.md` files as agent skills natively.
 
 When forge is driven by a non-Claude agent, the reviewer abstraction above
@@ -119,9 +117,9 @@ still applies — the independent reviewer is whatever `wiki/.forge/config.yaml`
 (or auto-probe) picks. Useful pairings:
 
 - Driver Claude · Reviewer Codex (forge's original default)
-- Driver Gemini · Reviewer Codex
-- Driver Codex · Reviewer Gemini or Claude
-- Driver Antigravity · Reviewer Codex / Gemini / Claude
+- Driver Antigravity (Google model) · Reviewer Codex
+- Driver Codex · Reviewer Antigravity (Google model) or Claude
+- Driver Antigravity · Reviewer Codex / Claude, chosen by the active model family
 
 The driver writes the wiki, takes positions, runs `AskUserQuestion`. The
 reviewer's job is unchanged regardless of who's driving: read the artifact,
