@@ -55,6 +55,19 @@ the typography and color it implies, and what it would be *wrong* for.
 Present as one Decision Brief with a recommendation tied to the brief's
 feel and the memorable thing.
 
+**If the loupe MCP is available** (Loupe, the local Mac design app; shotgun steps
+in the `loupe` skill's shotgun reference), present the directions as a Loupe
+round instead:
+
+1. `start_shotgun({ question, subject, kind: "direction", width/height, variants: [{ name, axis, tokens }] })` — each direction a variant, its token values in `tokens`.
+2. Draw each as a specimen artboard (swatches, type scale, a card, a button row, a data row, an empty state, real copy), one section per `write_html`, `review_checkpoint` after each.
+3. `ask_pick({ roundId })` opens the owner's Pick bar; tell them where the round is. `get_pick({ roundId, waitMs: 240000 })`: `none` → new round on a different axis; `open` with no one there → don't lock, see **Result**.
+4. `picked`, no `DESIGN.md` yet: set the file's tokens to the winner's (`set_tokens` / `create_tokens`), `write_design_md`, then `lock_pick({ roundId })`. A `DESIGN.md` already there: `lock_pick({ roundId, applyTokens: true })`.
+
+Never pick for the owner. Steps 5–6 still write the specimen, ADR and taste note.
+When the loupe MCP doesn't answer (headless Linux worker, no app), use the Decision
+Brief and the served specimen board.
+
 ### 4. Lock the system
 
 For the chosen direction, specify — concretely, in the stack's token
