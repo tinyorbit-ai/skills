@@ -77,7 +77,7 @@ instead of the served board:
 1. `start_shotgun({ question, subject, kind: "screen", device | width/height, variants: [{ name, axis }] })` — one variant per shape, laid out on a "Shotgun" page.
 2. Fill each variant with real content, one section per `write_html`, `review_checkpoint` after each.
 3. `ask_pick({ roundId })` opens the owner's Pick bar; tell them where the round is, with your recommendation.
-4. `get_pick({ roundId, waitMs: 240000 })`: `none` → new round on a different axis; `open` with no one there → the headless path in step 4; `picked` → step 4, where `lock_pick` writes the DESIGN.md line.
+4. `get_pick({ roundId, waitMs: 240000 })` (headless: once, no wait): `none` → new round on a different axis; `open` with no one there → the headless path in step 4; `picked` → step 4, where `lock_pick` writes the DESIGN.md line.
 
 Never pick for the owner; the pick is their click in the app. When the loupe MCP
 doesn't answer (headless Linux worker, no app), use the board below.
