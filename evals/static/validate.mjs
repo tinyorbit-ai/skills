@@ -164,6 +164,20 @@ if (inScope('forge-principles')) {
   }
 }
 
+// Installed skills are reached through a symlink: Node resolves it for import.meta.url but
+// not for argv[1], so a main-module check without realpathSync is false and the script
+// exits 0 with no output.
+for (const s of skills) {
+  const dir = join(s.dir, 'scripts');
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter((f) => /\.[cm]?js$/.test(f) && !/\.test\.[cm]?js$/.test(f))) {
+    const src = readFileSync(join(dir, f), 'utf8');
+    if (/process\.argv\[1\][^\n]*import\.meta\.url|import\.meta\.url[^\n]*process\.argv\[1\]/.test(src) && !src.includes('realpathSync')) {
+      fail(s.name, `scripts/${f} compares process.argv[1] with import.meta.url without realpathSync; it prints nothing when run through a symlink`);
+    }
+  }
+}
+
 // skills/INDEX.md sync (public skills only). The table lives there rather than in
 // CLAUDE.md: every skill's `description` is already always in the agent's context,
 // so keeping ~2,200 tokens of richer duplicate in the always-loaded file is the

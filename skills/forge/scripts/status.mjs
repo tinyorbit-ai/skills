@@ -7,7 +7,7 @@
 // A project's record lives in wiki/projects/<slug>/; `--project root` names the root brief and
 // plan (references/projects.md). A repo with no project folders reports exactly as before.
 
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,7 +138,7 @@ export function status(dir, given = null) {
   return next('done', null, info);
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = process.argv.slice(2);
   const i = args.indexOf('--dir');

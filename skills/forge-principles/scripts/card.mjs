@@ -6,7 +6,7 @@
 //   node scripts/card.mjs --write    write references/worker-card.md
 //   node scripts/card.mjs --check    exit 1 when the committed card is stale
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -53,7 +53,7 @@ export function cardWords(card) {
     .filter((w) => /\w/.test(w)).length;
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const card = buildCard(readFileSync(SKILL_PATH, 'utf8'));
   if (process.argv.includes('--write')) {

@@ -9,7 +9,7 @@
 //
 // Exit 0 when nothing is found, 1 with one line per finding, 2 when the plan can't be read.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -83,7 +83,7 @@ export function check(plan, dir) {
   return { phases: phases.length, owns: count('owns'), reads: count('reads'), writes: count('writes'), findings };
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = process.argv.slice(2);
   const d = args.indexOf('--dir');

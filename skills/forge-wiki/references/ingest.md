@@ -68,7 +68,7 @@ note) defaults to **Reinforced** and never rewrites Core Concept.
 
 ## Step 5 — Write (only after approval)
 
-**NEW** — write the full article per the format in `references/wiki.md`:
+**NEW** — write the full article per the format in `../forge/references/wiki.md`:
 frontmatter (`title`, `compiled`=today, `last_evidence`=today, `sources`, `quality`,
 `tags`), `> **Summary:**`, `## Core Concept`, `## Key Points`, `## Related`
 (`[[wikilinks]]`), `## Timeline` with one `Compiled` entry. Clean up raw notes into

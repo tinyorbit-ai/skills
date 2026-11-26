@@ -12,7 +12,7 @@ it never clobbers existing content.
 ## Headless mode
 
 With `--headless`, or when no one can answer (`../forge/references/headless.md`), run
-`node scripts/init.mjs --headless` from the repo and stop there. It does steps 1–4 from
+`node scripts/init.mjs --headless` (in this skill's folder) from the repo root and stop there. It does steps 1–4 from
 `references/templates.md` with no questions: the missing wiki files, then the rules
 block in both `AGENTS.md` and `CLAUDE.md` (a fresh `CLAUDE.md` is `@AGENTS.md` plus the
 block). It offers no discovery, prints what it wrote, and ends with the `FORGE_RESULT`

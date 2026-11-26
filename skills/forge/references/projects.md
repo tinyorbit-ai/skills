@@ -33,7 +33,8 @@ The first that applies wins:
    among them when the root is real. Headless: end `blocked` with the choices in
    `notes`.
 
-`node ../forge/scripts/status.mjs --project <slug> --json` applies the same rules.
+`node ../forge/scripts/status.mjs --project <slug> --json`, run from the repo root (the
+path is from this skill's folder), applies the same rules.
 Without `--project`, a `choose` stage lists the choices. A slug with no folder is a
 typo, not a new project: it exits 2 and names the projects there are.
 
@@ -43,7 +44,8 @@ A slug is lowercase letters, digits and dashes; `root` is taken.
 
 `forge new <slug>` (or `forge-discovery <slug>`) in a repo that already has a plan:
 
-- Run `node ../forge-init/scripts/init.mjs --new <slug>`. It creates
+- Run `node ../forge-init/scripts/init.mjs --new <slug>` from the repo root (the path
+  is from this skill's folder). It creates
   `wiki/projects/<slug>/` from the forge-init templates and adds the project to
   `wiki/index.md` under a `## Projects` heading. It never moves or rewrites the root
   plan; `index.md` is the only existing file it edits. With no `wiki/` yet, it runs

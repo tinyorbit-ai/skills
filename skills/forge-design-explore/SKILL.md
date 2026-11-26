@@ -73,7 +73,7 @@ For each variant, produce:
 **Default — an HTML file with a feedback system.** Write the variants to
 `wiki/.forge/explore-<surface>.html` (a project's go to
 `wiki/projects/<slug>/design/explore-<surface>.html`) and open it (generate-and-open
-contract in `references/design-feedback-board.md`): it must render the variants, take feedback
+contract in `../forge/references/design-feedback-board.md`): it must render the variants, take feedback
 per variant, and copy it back out — the exact layout is up to you (a ready
 template exists if you want it). Lead with your recommendation and *why* —
 anti-sycophantic; take a position. The user reacts per variant and pastes their
@@ -96,7 +96,7 @@ confirm it with one quick `AskUserQuestion`):
   brief) · Consequences. Link from `wiki/index.md`.
 - In `wiki/plan.md`, set the phase's marker line to
   `**Design:** locked via [[decisions/NNNN-design-<surface>]]` and name the chosen
-  variant in its Work bullets. `forge` and `scripts/status.mjs` parse this exact line;
+  variant in its Work bullets. `forge` and `../forge/scripts/status.mjs` parse this exact line;
   while it still says `explore`, the build loop waits.
 - If the project has a `DESIGN.md`, append a one-line entry pointing at
   the new ADR.
