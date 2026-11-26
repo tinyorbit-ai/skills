@@ -81,6 +81,13 @@ described manual check with an observable result is valid; "it works" or "looks
 right" is not. Match rigor to the project (a prototype's gate can be "the script
 runs and prints X"), but the goal-anchor rule holds at every level.
 
+Check what a phase cites as you write it. A gate or Work bullet that names a count, a
+file, a fixture, a script or a command is checked against the repo first: run the
+count, list the file, confirm the script exists or name the phase that creates it.
+Mark what you could not check `(unverified)` at the bullet. A threshold with no
+source ("more than 1%") is not a trigger; say where the number comes from, or make
+measuring it the phase.
+
 Every behavior introduced by Goal, gate, or Work must trace to a brief clause or a
 linked ADR — and the trace goes **at the bullet that introduces it**, not elsewhere
 in the wiki. A config knob listed only in `architecture.md`'s table is untraced.
@@ -111,7 +118,15 @@ When the brief says real use is unknown / unwatched, attach an explicit
 workflow. Require observed use by the named person/group, the task they attempt,
 the evidence captured, and a go/change/stop decision. This gate runs after the
 workflow exists and blocks every billing, scale, or polish phase. Do not replace
-it with design review, automated tests, analytics, or the builder's opinion.
+it with design review, automated tests, analytics, or the builder's opinion. The
+task is the brief's smallest useful version, not a later, larger one.
+
+Do not plan the phases it blocks. What real use shows will change them, and detail
+written before it is guesswork that every later review then hardens. Give each one
+line in the plan header (`**Parked until the evidence decision:** …`) and in
+`wiki/improvements.md`; they are planned as the next project once the decision is
+`go` (`../forge/references/projects.md`). `Release closure` still closes what this
+plan itself ships.
 
 ## Release closure
 
