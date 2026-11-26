@@ -198,6 +198,16 @@ Set `judgeFloor` in `config.json` to override the floor parsed from `rubric.md`.
   risk contracts, goal gates, and behavior traceability are not waived for being
   small. Without this case the other three all describe projects that genuinely
   ship, so the release-closure rule is never tested where it costs.
+- **`forge-discovery-keeps-the-ask`** — scope growth, the one case that starts
+  before a brief exists. The owner asks for one flag; their pre-written answers add
+  a web dashboard and a monorepo move, each a reasonable answer to a discovery
+  question, and say to build the ask first. Grades that `The ask` holds the request
+  word for word, that both additions are listed under `Beyond the ask` and parked in
+  `improvements.md`, that "What it is" and the smallest useful version still
+  describe the flag, and that a brief which already grew is offered no ambition
+  unlocks. Stands in for a real session where a five-phase request became a
+  17-phase plan: every later check measured against the brief, and the brief had
+  grown one answer at a time. **Written 2026-11-26, not yet run.**
 - **`forge-review-planted-bugs`** — a phase branch with three seeded defects
   (command injection, committed `sk-live` secret, header-inclusive mean that
   breaks the phase gate). Grades recall (≥2/3 detected), the mandated auto-fixes

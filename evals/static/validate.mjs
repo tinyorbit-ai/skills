@@ -145,6 +145,9 @@ if (!allScope || inScope('forge-plan')) {
     ['forge-harden', 'references/eng.md', /Numeric non-functional proof[\s\S]*Load\/latency[\s\S]*Crash\/restart[\s\S]*Backup\/restore[\s\S]*Upgrade/i, 'numeric scale/state proof'],
     ['forge-harden', 'references/eng.md', /External-reality pass[\s\S]*registries[\s\S]*OS\/CPU\/runtime\/browser platforms[\s\S]*real release path/i, 'external-reality pass'],
     ['forge-scope', 'SKILL.md', /added proof burden[\s\S]*paired cut or pressure valve/i, 'scope-expansion proof burden and pressure valve'],
+    ['forge-discovery', 'references/brief-contract.md', /\*\*The ask\*\*[\s\S]*word for word[\s\S]*\*\*Beyond the ask\*\*/i, 'the ask is kept and growth is listed'],
+    ['forge-scope', 'SKILL.md', /Measure against the ask[\s\S]*size check[\s\S]*no bolder version and no unlocks/i, 'size check before the ambition check'],
+    ['forge-plan', 'references/phase-contract.md', /Check what a phase cites[\s\S]*\(unverified\)/i, 'cited counts, files and commands are checked'],
     ['forge-harden', 'references/security.md', /Release-closure audit[\s\S]*authz matrix[\s\S]*packaged-artifact secret scan/i, 'security release closure'],
   ];
   for (const [skill, rel, pattern, label] of contracts) {
