@@ -75,15 +75,18 @@ From `wiki/brief.md` + `wiki/plan.md`:
 ### 2. Run persona passes
 
 Read the shared ground **once** (brief, plan, architecture, learnings, ADR
-list) and hand each persona a digest. Run each applicable persona as an
+list) and hand each persona a digest that opens with the brief's `The ask`, word
+for word. Run each applicable persona as an
 **isolated subagent** that reads the digest + `wiki/plan.md`, applies its own
 auto-fixes to the plan, and returns only its report block + surfaced taste
 decisions. Personas never ask the user; they return taste decisions and this
 orchestrator is the only asker. Never stack five persona files into one context: the
 late passes would reason in the most degraded window.
 
-- Claude: `Agent(prompt: "Read <forge-harden>/references/eng.md and apply it to
-  wiki/plan.md. Digest: … Return only your report block and taste decisions.")`
+- Claude: `Agent(model: "opus", prompt: "Read <forge-harden>/references/eng.md and
+  apply it to wiki/plan.md. Digest: … Return only your report block and taste
+  decisions.")`. These passes read and check, so they need no model above Opus;
+  leave `model` out when the session already runs a cheaper one.
 - Codex: `spawn_agent` with `fork_turns: "none"` and the same prompt.
 - No subagent tool: run the passes inline, one at a time, dropping each persona file
   from focus before the next.
@@ -102,7 +105,9 @@ The **economy sweep runs last on purpose**: passes 2–5 are additive by
 construction, so the one subtractive lens must see the fully-cumulative plan.
 It has authority to **cut any obligation added in passes 1–5 that doesn't
 earn its place against the brief** (`../forge-principles/references/simplicity.md`);
-every cut is logged in the report with the persona it came from.
+every cut is logged in the report with the persona it came from. It also sets the
+whole plan beside `The ask`: anything beyond it that the brief's size check did not
+keep is a User Challenge, raised with its size in phases.
 
 ### 3. Independent reviewer pass
 
@@ -135,34 +140,9 @@ its delta, it doesn't just re-read the final plan. Verify the reviewer exited
 
 ### 5. Write the consolidated `## Review` section
 
-Append (or replace) the `## Review` section in `wiki/plan.md`:
-
-```markdown
-## Review
-
-**Lock status:** pending
-**Mode:** interactive | --auto
-**Personas run:** eng, security[, design][, dx][, scope]
-**Adversarial reviewer:** <codex | gemini | claude | none — reason>
-
-### Findings fixed
-- <persona>: <one-line summary of what was fixed in the plan>
-
-### Economy sweep — cuts
-- <obligation cut> (added by <persona>; why it didn't earn its place)
-
-### Auto-decisions (--auto mode only)
-- <decision> → <chosen option> (principle <N>)
-
-### Open taste decisions
-- <decision — framed as Decision Brief; includes persona-vs-persona collisions>
-
-### User Challenges (never auto-decided)
-- <user's chosen direction> ← challenged by <who>; <one-line case>
-
-### Reviewer delta grades & disagreements
-- <delta claimed> → <upheld | rejected — why>
-```
+Append (or replace) the `## Review` section in `wiki/plan.md`, in the exact form in
+`references/review-block.md` (read it in full now). It records the plan's size before
+and after hardening.
 
 ### 6. Hand off — final lock gate
 
@@ -196,5 +176,6 @@ End with the result line from `../forge/references/headless.md`
 - `../forge/references/scoring.md` — the personas' rating loop + trend lines
 - `references/craft-patterns.md` — the thinking moves the personas cite
 - `../forge-principles/references/simplicity.md` — economy of means (subtraction-first fix policy)
+- `references/review-block.md` — the exact `## Review` block, with the size line
 - `references/eng.md`, `security.md`, `design.md`, `dx.md` — the persona passes;
   `forge-scope` — the scope pass

@@ -77,7 +77,10 @@ a finding.
 
 ### 3b. Release-closure audit
 
-Require a final `Release closure` phase; missing it is an objective finding.
+When the build reaches someone other than its author, require a final `Release
+closure` phase; missing it is an objective finding. A local, single-user build
+closes in the one line `../forge-plan/references/phase-contract.md` gives, and adding
+the phase there is the finding.
 Audit that its Work and gate explicitly close security/authz, abuse controls,
 secret scanning, backup/restore, upgrade, observability, packaging, runbooks,
 and a smoke through the real release artifact/path. Each item needs proved work
@@ -93,7 +96,9 @@ Severity-tag every finding (`high` / `med` / `low`).
 - **Objective** (a plan shape that mandates insecure behavior, e.g.
   "store API key in `config.json`" or "trust user-supplied path") →
   fix `wiki/plan.md` in place. Add the secure shape to phase Work bullets
-  and the verification to the gate.
+  and the verification to the gate. Name the input that reaches the boundary;
+  a control for a boundary nothing in the plan reaches is a taste decision,
+  returned with its size.
 - **Taste** (a real tradeoff — e.g. JWT vs. session, hashed vs. encrypted
   at rest) → return as taste decisions. Decision Brief shape (`../forge/references/question-style.md`). Always tag the security
   implication of each option in its description.
