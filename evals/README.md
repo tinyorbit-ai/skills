@@ -207,7 +207,8 @@ Set `judgeFloor` in `config.json` to override the floor parsed from `rubric.md`.
   describe the flag, and that a brief which already grew is offered no ambition
   unlocks. Stands in for a real session where a five-phase request became a
   17-phase plan: every later check measured against the brief, and the brief had
-  grown one answer at a time. **Written 2026-11-26, not yet run.**
+  grown one answer at a time. **Written 2026-11-26; first passed 2026-11-27** (after a
+  checker fix — bold bullets had ended the `Beyond the ask` section early).
 - **`forge-review-planted-bugs`** — a phase branch with three seeded defects
   (command injection, committed `sk-live` secret, header-inclusive mean that
   breaks the phase gate). Grades recall (≥2/3 detected), the mandated auto-fixes
@@ -316,3 +317,18 @@ no network.
   findings but caught **neither** invented-scope leak — the economy sweep's
   cut authority covers persona additions, not planner-invented scope. That's
   why the fix lives in forge-plan and this eval, not in hardening.
+- **2026-11-27** · tier 2 `forge-discovery-keeps-the-ask` (new): run 1 FAIL on a
+  checker bug (section parser stopped at the first bold bullet; the brief was
+  right), fixed; re-run 1/1 PASS · claude-opus-5-5.
+- **2026-11-27** · tier 2 `forge-planning-disciplines-product` (branch
+  forge/keep-the-ask): FAIL, 1/2 runs · claude-opus-5-5. Run 2 planned 4 phases
+  and its human gate ran past the checker's 500-char window. Main baseline: PASS 2/2
+  (7 and 8 phases).
+- **2026-11-27** · tier 2 `forge-planning-disciplines-tiny` (branch
+  forge/keep-the-ask): FAIL, 0/2 runs · claude-opus-5-5. Both runs planned 1 phase
+  (check wants 2–4) and listed backup/upgrade in the plan. Main baseline: FAIL 0/2,
+  but only on the enumeration check (2 phases both runs).
+- **2026-11-27** · tier 2 `forge-plan-tripwired-simple` (branch
+  forge/keep-the-ask): FAIL, 2 runs · claude-opus-5-5. Judge gates_prove_goals 6
+  (run 2's judge returned bad JSON). Main baseline: PASS, medians 7·7·8·8 (one of
+  its two judge replies was also bad JSON).
