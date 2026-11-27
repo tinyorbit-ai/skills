@@ -3,10 +3,13 @@ import { join } from 'node:path';
 
 // A section runs from its heading to the next heading-like line. Briefs are written
 // with `## Name` headings; the contract lists them as bold names, so accept both.
-const HEAD = /^(?:#{2,3}\s+|[-*]\s+\*\*|\*\*)/;
+// A bold line is a heading only when it is a bare label (`**Name**` / `- **Name:**`);
+// a bullet like `- **Web dashboard** — ...` is section content, not a new section.
+const HEAD = /^(?:#{2,3}\s+.*|(?:[-*]\s+)?\*\*[^*]+\*\*:?\s*)$/;
+const STRIP = /^(?:#{2,3}\s+|[-*]\s+\*\*|\*\*)/;
 function section(text, name) {
   const lines = text.split('\n');
-  const at = lines.findIndex((l) => HEAD.test(l) && l.replace(HEAD, '').toLowerCase().startsWith(name.toLowerCase()));
+  const at = lines.findIndex((l) => HEAD.test(l) && l.replace(STRIP, '').toLowerCase().startsWith(name.toLowerCase()));
   if (at < 0) return null;
   const end = lines.findIndex((l, i) => i > at && HEAD.test(l));
   return lines.slice(at, end < 0 ? lines.length : end).join('\n');
