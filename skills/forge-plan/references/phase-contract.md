@@ -10,7 +10,9 @@ order phases by risk retired per unit of work: falsify the highest-impact,
 least-certain bet before adding feature breadth that depends on it. Mark phases
 parallel only when neither consumes the other's evidence. Each phase is a
 self-contained vertical slice, small enough for one branch, that leaves the
-project working.
+project working. Phases are not parts. Economy trims what the software carries,
+not the plan's slices: a small build still opens with the thinnest slice that
+runs and adds the rest in a later phase.
 
 For every material bet, add this exact block under `## Risk contracts`:
 
@@ -121,7 +123,8 @@ workflow exists and blocks every billing, scale, or polish phase. Do not replace
 it with design review, automated tests, analytics, or the builder's opinion. The
 task is the brief's smallest useful version, not a later, larger one.
 
-Do not plan the phases it blocks. What real use shows will change them, and detail
+Do not plan the phases it blocks: they get no `## Phase` block, not even a
+provisional one. What real use shows will change them, and detail
 written before it is guesswork that every later review then hardens. Give each one
 line in the plan header (`**Parked until the evidence decision:** …`) and in
 `wiki/improvements.md`; they are planned as the next project once the decision is

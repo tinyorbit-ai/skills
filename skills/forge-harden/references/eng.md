@@ -149,8 +149,8 @@ earlier), never marked parallel.
   `wiki/plan.md` in place. Strengthen the phase or harden the gate. No
   permission needed for objectively broken. A fix that adds a phase or a part
   is objective only when the ask cannot work without it; otherwise return it
-  as a taste decision with its size, because every pass can add and only the
-  sweep removes.
+  as a taste decision with its size. Merging phases is not a fix either:
+  phases are slices, not parts.
 - **Unchecked claims** → a bullet marked `(unverified)`, or a gate that names a
   count, file, fixture or command, is checked against the repo now. One that
   does not hold is a high-severity finding.
