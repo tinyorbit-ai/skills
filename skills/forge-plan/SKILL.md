@@ -94,8 +94,10 @@ phase's `Owns`, `Reads`, `Writes` and `QA` lines too.
 
 ### 5. Write `wiki/plan.md`
 
-Replace the stub: header (base branch + the discipline reminder from the template),
-then `## Risk contracts`, then the ordered phases. Keep it scannable. Update
+Replace the stub: header (base branch + the discipline reminder from the template,
+plus `**Parked until the evidence decision:** …` when the human evidence gate blocks
+phases; exact label, `references/phase-contract.md`), then `## Risk contracts`, then
+the ordered phases. Keep it scannable. Update
 `wiki/index.md` so [[plan]] reflects it's filled and list the new ADRs under the
 Decisions section.
 
