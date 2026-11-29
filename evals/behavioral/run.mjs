@@ -170,12 +170,18 @@ async function judge(caseDir, config, workdir) {
     'Reply with ONLY a JSON object: {"scores": {"<dimension>": <0-10>, ...}, "pass": <true|false>, "worst": "<dimension>", "reasons": ["..."]}',
     'pass is true only if EVERY dimension meets the rubric\'s floor.',
   ].join('\n');
-  try {
-    const out = await judgeRaw(prompt);
-    const json = out.match(/\{[\s\S]*\}/)?.[0];
-    return json ? JSON.parse(json) : { scores: {}, pass: false, reasons: ['judge returned no JSON'] };
-  } catch (e) {
-    return { scores: {}, pass: false, reasons: [`judge error: ${e.message?.slice(0, 100)}`] };
+  // A malformed reply is the judge stumbling, not a grade: ask once more before
+  // recording the run as unscored.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const out = await judgeRaw(prompt);
+      const json = out.match(/\{[\s\S]*\}/)?.[0];
+      if (!json) throw new Error('judge returned no JSON');
+      return JSON.parse(json);
+    } catch (e) {
+      if (attempt < 2) continue;
+      return { scores: {}, pass: false, reasons: [`judge error: ${e.message?.slice(0, 100)}`] };
+    }
   }
 }
 

@@ -14,7 +14,11 @@ For each dimension the skill owns (its SKILL.md names them):
    partial."* A number without the named gap is noise — never emit one.
 2. **Say what a 10 looks like — for THIS plan/build.** Not the generic ideal: the
    specific artifact this project is missing. *"A 10 here is a state table covering
-   all four screens in phase 2–4, each cell one line."*
+   all four screens in phase 2–4, each cell one line."* A 10 is the smallest thing
+   that closes the named gap for what was asked (the brief's ask for a plan, the
+   phase spec for a build), never "more". If closing it needs a new phase, part
+   or control the ask works without, that is a taste decision with its size, not
+   a fix.
 3. **Fix the objective part now.** Edit the plan / code in place per the skill's fix
    policy. Taste components of the gap go to the taste batch, scored as-is.
 4. **Re-rate.** Honest second score after fixes. If the residual gap is taste, say

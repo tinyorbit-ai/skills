@@ -12,10 +12,16 @@ pinned so the rest of forge can build it as high-quality, simple, performant sof
 
 If `wiki/` doesn't exist, run `forge-init` first.
 
+Given a project slug, the brief is `wiki/projects/<slug>/brief.md`
+(`../forge/references/projects.md`). For a new slug, first run
+`node ../forge-init/scripts/init.mjs --new <slug>`; it makes the folder and its index
+entry. Never move or rewrite the root brief or plan.
+
 ### 1. Find the seed — anchor on what the user gave you
 
 forge-discovery works from **the user's stated intent**, in one of three entry
-modes. Detect which you're in *before* doing anything else:
+modes. Keep it word for word: it becomes `The ask` in the brief, which no later
+answer rewrites. Detect which mode you're in *before* doing anything else:
 
 - **One-liner seed** — the user gave a sentence ("a CLI that dedupes my photos") or
   a short description. Treat it as the spine and budget the questions (§1c).
@@ -43,7 +49,7 @@ the **sharpening six** (§2b). Then:
 
 If there's no sentence and no doc, ask plainly: *"Give me one sentence on what this
 is — or point me at a one-pager / research note and I'll start from that."* Wait for
-it. Do not scan-and-guess a hypothesis from the repo's structure.
+it.
 
 #### 1c. One-liner seed — budget the interrogation
 
@@ -53,7 +59,7 @@ one reflect-back round: "here's what I read into it — correct me." Then ask **
 what stayed blank — budget ~6 questions**, using the folds in §2. **Stop when
 What, the specific moment, the feel, and the smallest useful version are sharp** —
 a sharp brief beats a complete questionnaire; the rest land in the brief as open
-questions. Three-year fit is optional color, never a required turn.
+questions.
 
 ### 2. Discovery — ask in small batches via AskUserQuestion
 
@@ -61,6 +67,8 @@ Cover the **base seven** below, then the **sharpening six** in §2b — under yo
 entry mode's governor (§1a asks only the doc's gaps; §1c budgets a one-liner to
 ~6). Lead each with your best guess from the **seed** so the user corrects rather
 than writes essays. One or two questions per round, never the whole list at once.
+An option that builds more than the seed asked for says so, with its size and the
+running total (`../forge/references/question-style.md`).
 **The folds:** "who & when" and §2b's "specific moment" are one question — ask it
 once, in the filmable-moment form; likewise "hard part" folds into §2b's
 "drawn-to/unsure". Never ask both halves of a fold.
@@ -80,8 +88,7 @@ once, in the filmable-moment form; likewise "hard part" folds into §2b's
 - **Non-goals.** What it is explicitly *not*. The things you will not build. This
   is as important as the goals and prevents scope drift later.
 - **Alternatives & prior art.** Other shapes you considered, existing things in the
-  space, and why this shape over those. (Framed as design context — not "why won't
-  competitors win", purely "what shape and why this one".)
+  space, and why this shape over those. Design context only.
 
 **Every question has a push gate.** Each (base seven and sharpening six) has a
 "push until you hear" bar and named red flags in `references/questions.md` — when
@@ -120,8 +127,6 @@ it"* clears any gate. Offer it explicitly, take it at face value, move on.
   less, or the same in three years? All answers are valid — the point is to
   *know* now so the plan doesn't drift.
 
-Lead with your best read, two questions per round, like before.
-
 ### 3. Reflect back — offer shapes
 
 Synthesize what you heard into 2–3 candidate **shapes** — different ways to build
@@ -133,12 +138,12 @@ Lock the chosen shape with AskUserQuestion in the **Decision Brief** shape
 (`../forge/references/question-style.md`): concrete framing, named stakes,
 recommendation with the *why* and the evidence that would flip it.
 
-### 3b. Ambition check (auto)
+### 3b. Size and ambition check (auto)
 
-Before writing the brief, invoke **`forge-scope`** (brief mode) on the draft — it
-pressure-tests whether this is the most ambitious version of *the thing the user
-already chose* ("smaller on purpose" is a valid answer it must accept). Fold its
-outcome into the brief. Skip only if the user declines.
+Before writing the brief, invoke **`forge-scope`** (brief mode) on the draft. It
+first lists what the draft has beyond the ask, for the user to keep or park; only a
+draft that has not grown gets the ambition check ("smaller on purpose" is a valid
+answer). Fold its outcome into the brief. Only the ambition check can be declined.
 
 ### 4. Write `wiki/brief.md`
 
@@ -147,8 +152,9 @@ section order, the unknown-real-use marker, ADR handling, and source filing.
 
 ### 5. Hand off
 
-- Update `wiki/index.md`: replace the `{ONELINE}` placeholder with a real
-  one-sentence summary from the brief; mark [[brief]] as filled.
+- Update `wiki/index.md`: replace the `{ONELINE}` placeholder (for a project, its
+  line under `## Projects`) with a real one-sentence summary from the brief; mark
+  [[brief]] as filled.
 - Recommend `forge-plan` next (or return to `forge` for the full pipeline).
 
 ## Result

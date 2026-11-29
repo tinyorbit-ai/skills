@@ -54,7 +54,9 @@ If there's no UI in scope, say so and exit — nothing to do.
    pass that lands under the bar is an unfinished polish, not a result. The only
    valid ways out under the bar are a genuine taste call (surface it to the user
    as the named blocker) — or an honest "clean at baseline, nothing to move",
-   stated as such. Then append a `wiki/learnings.md` entry with the
+   stated as such. After two fix rounds still under the bar, stop and report the
+   scores as they stand with what is left: you score your own work, and a third
+   round moves the number more than the UI. Then append a `wiki/learnings.md` entry with the
    rule-to-remember (e.g. "use the spacing scale token, never raw px") so
    `forge-build` prevents it next time. Tell the user. Show the numbered
    before/after evidence.

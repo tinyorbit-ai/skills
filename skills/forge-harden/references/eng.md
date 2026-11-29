@@ -130,11 +130,30 @@ Phases should sequence so each leaves the project in a working state.
 Vertical slices, not horizontal layers. Architecture decisions in the ADRs
 must hold across phases — flag any phase that quietly diverges.
 
+When phases carry `**Owns:**` or `**Reads:**` lines, run
+`node <forge-harden>/scripts/plan-check.mjs <plan.md>` from the repo root. Each line it
+prints is a high-severity finding, and the plan fails hardening until it prints `ok`:
+
+- an owned path that does not exist, is not marked `(new)` and is not under a path an
+  earlier phase marked `(new)` — find the real path in the repo, or mark it `(new)`
+  when the phase creates it;
+- a read that no earlier or same phase writes — add the phase that writes it, move
+  the writer earlier, or mark the item `(outside)` and name the source in Work.
+
+Two phases that own the same path should be in order (the later one depends on the
+earlier), never marked parallel.
+
 ### 4. Fix policy
 
 - **Objective findings** (gap exists, gate too weak, edge missing) → fix
-  `wiki/plan.md` in place. Strengthen the phase, add a phase, harden the
-  gate. No permission needed for objectively broken.
+  `wiki/plan.md` in place. Strengthen the phase or harden the gate. No
+  permission needed for objectively broken. A fix that adds a phase or a part
+  is objective only when the ask cannot work without it; otherwise return it
+  as a taste decision with its size. Merging phases is not a fix either:
+  phases are slices, not parts.
+- **Unchecked claims** → a bullet marked `(unverified)`, or a gate that names a
+  count, file, fixture or command, is checked against the repo now. One that
+  does not hold is a high-severity finding.
 - **Subjective / taste** (a tradeoff with no right answer) → return as taste
   decision for the orchestrator's batch. Decision Brief shape (`../forge/references/question-style.md`).
 

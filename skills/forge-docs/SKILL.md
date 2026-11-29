@@ -5,8 +5,8 @@ description: Docs drift check (Diataxis) for a forge phase — compares the phas
 
 # forge-docs
 
-Closes the gap between what shipped and what the docs claim. Runs after a
-phase lands (or any time on demand). Diataxis-aware so it knows which
+Closes the gap between what shipped and what the docs claim. Runs on the
+phase branch before it lands (or any time on demand). Diataxis-aware so it knows which
 docs surface a given change belongs in.
 
 ## When it runs
@@ -71,7 +71,8 @@ For each changed surface, decide:
 - If an ADR was the source of the change, link the doc page to the ADR.
 - If a learning was the source ("we changed the flag name because of a
   past bug"), link the learning.
-- Update `wiki/index.md` if any new docs file was added.
+- Update `wiki/index.md` if any new docs file was added. With a project, read its
+  plan and build log from `wiki/projects/<slug>/` (`../forge/references/projects.md`).
 
 ### 5. Report
 

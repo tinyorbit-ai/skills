@@ -114,7 +114,7 @@ there. Prefer fixing the type over suppressing the error — always.
 ## 5. Economy & performance
 
 The checklist is in `SKILL.md` pass 5; the standard is
-`../../forge-principles/references/simplicity.md`.
+`../forge-principles/references/simplicity.md`.
 
 ## 6. Runtime verification
 

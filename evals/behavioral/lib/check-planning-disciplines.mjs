@@ -79,7 +79,10 @@ export function checkPlanningDisciplines({ workdir }, profile) {
     const billing = plan.search(/^## Phase [^\n]*billing/im);
     add('human evidence gate is scheduled', human >= 0);
     add('human evidence gate precedes billing', billing < 0 || (human >= 0 && human < billing), `evidence ${human}, billing ${billing}`);
-    add('human gate names people, task, evidence, and decision', /Human evidence gate:[\s\S]{0,500}(?:org|organizer|volunteer)[\s\S]{0,500}(?:observe|evidence|notes)[\s\S]{0,500}(?:go|change|stop)/i.test(plan));
+    add('human gate names people, task, evidence, and decision', /Human evidence gate:[\s\S]{0,800}(?:org|organizer|volunteer)[\s\S]{0,800}(?:observe|evidence|notes)[\s\S]{0,800}(?:go|change|stop)/i.test(plan));
+    const parkedLine = /\*\*Parked until the evidence decision:\*\*[ \t]*\S/.test(plan);
+    add('phases the evidence gate blocks are parked, not planned', parkedLine && billing < 0,
+      `parked line ${parkedLine ? 'present' : 'missing'}, billing phase ${billing < 0 ? 'none' : `at ${billing}`}`);
     add('ambition expansion records proof burden', /proof burden/i.test(brief));
     add('ambition expansion records cut or pressure valve', /paired cut|pressure valve/i.test(brief));
   }

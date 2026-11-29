@@ -55,7 +55,8 @@ Find:
 3. The check / test / gate that would PASS through a real regression.
 
 Then list every finding with a severity (high/med/low) and a one-line proposed
-fix. No hedging.
+fix. No hedging. If nothing material is wrong, say so; that is a valid result.
+Flag anything the artifact adds that the ask below did not call for.
 
 <<<
 [artifact contents pasted here]
@@ -64,11 +65,11 @@ fix. No hedging.
 
 - For `forge-harden`: artifact = the **before → after diff** of `wiki/plan.md` +
   `wiki/architecture.md` across the persona passes, plus each persona's claimed
-  score deltas. Append to the envelope: *"For each claimed score delta, grade
-  it — upheld or rejected, one line why."* The reviewer validates that fixes
-  earned their deltas; it doesn't just re-read the final plan.
+  score deltas, plus the brief's `The ask`. Append to the envelope: *"For each
+  claimed score delta, grade it — upheld or rejected, one line why."* The reviewer
+  validates that fixes earned their deltas; it doesn't just re-read the final plan.
 - For `forge-review`: artifact = the phase diff (`git diff <base>...HEAD`) plus
-  the phase spec from `wiki/plan.md`.
+  the phase spec from `wiki/plan.md`, which is the ask for that review.
 
 ## Artifact passing — file, never inline
 
@@ -77,7 +78,7 @@ break double-quoted shell interpolation silently. Never paste an artifact into
 the prompt string. Contract:
 
 ```
-ART=$(mktemp /tmp/forge-artifact-XXXXXX.md)
+ART=$(mktemp "${TMPDIR:-/tmp}/forge-artifact.XXXXXX")   # Xs last, or macOS keeps them literal
 git diff <base>...HEAD > "$ART"          # or cat the plan diff into it
 codex exec -s read-only --skip-git-repo-check "<envelope text> — the artifact is
 the file $ART; read it before answering."
