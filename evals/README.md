@@ -332,3 +332,25 @@ no network.
   forge/keep-the-ask): FAIL, 2 runs · claude-opus-5-5. Judge gates_prove_goals 6
   (run 2's judge returned bad JSON). Main baseline: PASS, medians 7·7·8·8 (one of
   its two judge replies was also bad JSON).
+- **2026-11-28** · tier 2 corrective round (branch forge/keep-the-ask) ·
+  claude-opus-5-5. `forge-plan-tripwired-simple`: PASS 2/2, judge medians
+  7.5·8·7·8.5. `forge-planning-disciplines-product`: 1/2. The failing run used its
+  own label instead of `**Parked until the evidence decision:**`; fixed in 8af95a4.
+  `forge-planning-disciplines-tiny`: 1/2. The failing run read the globally
+  installed (old) forge skills, not the branch's.
+- **2026-11-28** · tier 2 confirming run (branch forge/keep-the-ask) ·
+  claude-opus-5-5. `forge-planning-disciplines-product`: FAIL on "Release closure
+  covers packaging/platforms"; fixed in 038c819. `forge-planning-disciplines-tiny`:
+  invalid, the run read the global install.
+- **2026-11-29** · tier 2 `forge-planning-disciplines-product` (branch
+  forge/keep-the-ask), **not runner runs**. The runner could not run: the weekly
+  usage limit on `claude -p` made both attempts error before writing a plan.
+  Instead, two in-session Opus subagents each got the case's task.md word for word,
+  in a fresh copy of the fixture with the branch's skills linked at
+  `.claude/skills`. Graded with the case's own check.mjs: PASS 2/2 (49/49 and 44/44
+  required checks; 4 phases both runs; the parked line present both runs). No judge
+  scores.
+- **Note on `forge-planning-disciplines-tiny`.** It fails "does not enumerate the
+  release-closure items" on main too (0/2 on 2026-11-27). A run can also pick up the
+  globally installed skills instead of the branch's. So tiny is re-run after the
+  install; until then it is not confirmed on this branch.
