@@ -129,7 +129,8 @@ written before it is guesswork that every later review then hardens. Give each o
 line in the plan header (`**Parked until the evidence decision:** …`) and in
 `wiki/improvements.md`; they are planned as the next project once the decision is
 `go` (`../forge/references/projects.md`). `Release closure` still closes what this
-plan itself ships.
+plan itself ships, with every item in its list named as proved work or
+`n/a — <reason>`; a smaller plan does not shorten the list.
 
 ## Release closure
 
