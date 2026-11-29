@@ -9,7 +9,7 @@
 // --new <slug> adds wiki/projects/<slug>/ and its line under `## Projects` in wiki/index.md
 // (running the setup first when there is no wiki/ yet). Ends with the FORGE_RESULT line.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -230,7 +230,7 @@ export function init(dir, { slug = null } = {}) {
   return { status: broken.length ? 'blocked' : 'done', notes, created, agents };
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = process.argv.slice(2);
   const arg = (name) => (args.indexOf(name) === -1 ? null : (args[args.indexOf(name) + 1] ?? ''));

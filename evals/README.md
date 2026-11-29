@@ -198,6 +198,17 @@ Set `judgeFloor` in `config.json` to override the floor parsed from `rubric.md`.
   risk contracts, goal gates, and behavior traceability are not waived for being
   small. Without this case the other three all describe projects that genuinely
   ship, so the release-closure rule is never tested where it costs.
+- **`forge-discovery-keeps-the-ask`** — scope growth, the one case that starts
+  before a brief exists. The owner asks for one flag; their pre-written answers add
+  a web dashboard and a monorepo move, each a reasonable answer to a discovery
+  question, and say to build the ask first. Grades that `The ask` holds the request
+  word for word, that both additions are listed under `Beyond the ask` and parked in
+  `improvements.md`, that "What it is" and the smallest useful version still
+  describe the flag, and that a brief which already grew is offered no ambition
+  unlocks. Stands in for a real session where a five-phase request became a
+  17-phase plan: every later check measured against the brief, and the brief had
+  grown one answer at a time. **Written 2026-11-26; first passed 2026-11-27** (after a
+  checker fix — bold bullets had ended the `Beyond the ask` section early).
 - **`forge-review-planted-bugs`** — a phase branch with three seeded defects
   (command injection, committed `sk-live` secret, header-inclusive mean that
   breaks the phase gate). Grades recall (≥2/3 detected), the mandated auto-fixes
@@ -306,3 +317,40 @@ no network.
   findings but caught **neither** invented-scope leak — the economy sweep's
   cut authority covers persona additions, not planner-invented scope. That's
   why the fix lives in forge-plan and this eval, not in hardening.
+- **2026-11-27** · tier 2 `forge-discovery-keeps-the-ask` (new): run 1 FAIL on a
+  checker bug (section parser stopped at the first bold bullet; the brief was
+  right), fixed; re-run 1/1 PASS · claude-opus-5-5.
+- **2026-11-27** · tier 2 `forge-planning-disciplines-product` (branch
+  forge/keep-the-ask): FAIL, 1/2 runs · claude-opus-5-5. Run 2 planned 4 phases
+  and its human gate ran past the checker's 500-char window. Main baseline: PASS 2/2
+  (7 and 8 phases).
+- **2026-11-27** · tier 2 `forge-planning-disciplines-tiny` (branch
+  forge/keep-the-ask): FAIL, 0/2 runs · claude-opus-5-5. Both runs planned 1 phase
+  (check wants 2–4) and listed backup/upgrade in the plan. Main baseline: FAIL 0/2,
+  but only on the enumeration check (2 phases both runs).
+- **2026-11-27** · tier 2 `forge-plan-tripwired-simple` (branch
+  forge/keep-the-ask): FAIL, 2 runs · claude-opus-5-5. Judge gates_prove_goals 6
+  (run 2's judge returned bad JSON). Main baseline: PASS, medians 7·7·8·8 (one of
+  its two judge replies was also bad JSON).
+- **2026-11-28** · tier 2 corrective round (branch forge/keep-the-ask) ·
+  claude-opus-5-5. `forge-plan-tripwired-simple`: PASS 2/2, judge medians
+  7.5·8·7·8.5. `forge-planning-disciplines-product`: 1/2. The failing run used its
+  own label instead of `**Parked until the evidence decision:**`; fixed in 8af95a4.
+  `forge-planning-disciplines-tiny`: 1/2. The failing run read the globally
+  installed (old) forge skills, not the branch's.
+- **2026-11-28** · tier 2 confirming run (branch forge/keep-the-ask) ·
+  claude-opus-5-5. `forge-planning-disciplines-product`: FAIL on "Release closure
+  covers packaging/platforms"; fixed in 038c819. `forge-planning-disciplines-tiny`:
+  invalid, the run read the global install.
+- **2026-11-29** · tier 2 `forge-planning-disciplines-product` (branch
+  forge/keep-the-ask), **not runner runs**. The runner could not run: the weekly
+  usage limit on `claude -p` made both attempts error before writing a plan.
+  Instead, two in-session Opus subagents each got the case's task.md word for word,
+  in a fresh copy of the fixture with the branch's skills linked at
+  `.claude/skills`. Graded with the case's own check.mjs: PASS 2/2 (49/49 and 44/44
+  required checks; 4 phases both runs; the parked line present both runs). No judge
+  scores.
+- **Note on `forge-planning-disciplines-tiny`.** It fails "does not enumerate the
+  release-closure items" on main too (0/2 on 2026-11-27). A run can also pick up the
+  globally installed skills instead of the branch's. So tiny is re-run after the
+  install; until then it is not confirmed on this branch.

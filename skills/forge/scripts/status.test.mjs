@@ -1,7 +1,7 @@
 // Run: node --test skills/forge/scripts/status.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -166,4 +166,13 @@ test('a root-only repo reports no project key', () => {
 
 test('a slug that is not a slug is refused', () => {
   assert.throws(() => status(twoProjects(), '../a'), /not a project slug/);
+});
+
+// Installed skills are reached through a symlink; the CLI must still print when run by that path.
+test('run through a symlinked scripts folder, it still prints', () => {
+  const link = join(mkdtempSync(join(tmpdir(), 'forge-status-link-')), 'scripts');
+  symlinkSync(dirname(script), link);
+  const cwd = mkdtempSync(join(tmpdir(), 'forge-status-'));
+  const out = execFileSync('node', [join(link, 'status.mjs')], { cwd, encoding: 'utf8' });
+  assert.match(out, /^forge status\n/);
 });

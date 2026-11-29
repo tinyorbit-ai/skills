@@ -52,6 +52,26 @@ Each AskUserQuestion question has three required parts and two optional:
    option's description with `covers N/10 of the surface` so the user sees the
    coverage gap, not just the style difference. Skip when coverage is equal.
 
+## Size, and the running total
+
+When the options differ in how much gets built, each option's description gives its
+size in one unit (phases; hours for something inside a phase), and the question ends
+with where the total stands: "Asked: about 5 phases. So far: about 9. This option:
++2." A rough guess is fine; say it is one. An option that reopens a decision already
+made names that decision. The person answering sees one question at a time, so the
+total is the only place the sum of their answers is visible.
+
+## When the answer isn't a pick
+
+- **"I don't understand"**, or an answer that questions the premise, means the
+  question failed. Explain what you were asking in plain words, with what happens in
+  each case, and wait. Do not ask the same options again in new words.
+- **A typed answer that describes a different design is the answer.** Take it as
+  written over your own options, above all when it is simpler than they are.
+- **A typed answer you can read two ways:** say your reading in one line and confirm
+  it before it goes into the brief, the plan or an ADR. Writing it down first and
+  asking afterwards builds on a guess.
+
 ## Each option's `description`
 
 Concrete, not vague. Three rules:
@@ -73,6 +93,9 @@ Concrete, not vague. Three rules:
 - Listing options without a recommendation. Take a position.
 - A "recommendation" that just repeats the framing without naming the *why*.
 - Decision briefs on questions that won't be referenced again — that's noise.
+- Round after round in one sitting. Every skill's questions land on the same person.
+  After about three rounds in a session, ask only what blocks the next artifact and
+  record the rest as open questions with your recommended answer.
 
 ## Example
 

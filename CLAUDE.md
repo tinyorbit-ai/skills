@@ -254,14 +254,12 @@ default). `--copy` copies instead of symlinking. `-a/--agent '*'` targets all ag
 - **200-line ceiling is real.** Long `SKILL.md` files load slowly and bloat context.
   Split aggressively into `references/`. The validator warns at ≥185 body lines and
   fails at ≥200.
-  **Two skills are in the warning band, measured 2026-08-09: `forge-review` (198) and
-  `forge-harden` (192) — forge-review is two lines off the wall, so its next edit must
-  extract first.** Removing the settled-questions charter language improved both
-  (from 199 and 196) but did *not* clear either — it freed a few lines apiece and they
-  were largely spent in place rather than banked.
-  (forge-plan and forge-discovery left the band when their contracts moved to
-  `references/` in #16.)
-  When you next edit one substantively, extract *then* — you're already paying for
+  **No forge skill is in the warning band, measured 2026-11-26.** `forge-harden` left it
+  when its `## Review` block moved to `references/review-block.md`; forge-plan and
+  forge-discovery left earlier when their contracts moved to `references/` in #16.
+  The validator also caps a `SKILL.md` at 1,500 words; `forge-discovery` sits just
+  under it, so its next addition must cut first.
+  When one re-enters the band and you edit it substantively, extract *then* — you're already paying for
   its behavioral eval re-run, and where a contract lives is behavior-affecting, so
   it needs the baseline→change→re-run loop either way. Don't do it as standalone
   churn. Extract only **step-scoped** material (needed at one step of the process);

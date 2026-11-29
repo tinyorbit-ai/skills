@@ -19,6 +19,8 @@ branch is `phase/<slug>-<n>-<name>`; the root project keeps `phase/<n>-<name>`
 
 Read `wiki/brief.md`, `wiki/architecture.md`, `CLAUDE.md`/`AGENTS.md`, and the
 current codebase shape. Confirm the base branch and record it in the plan header.
+If the brief lists items under `Beyond the ask` with no size check recorded, run
+`forge-scope` (brief mode) before planning them.
 
 ### 2. Generate the approaches — at least two, equal weight
 
@@ -92,8 +94,10 @@ phase's `Owns`, `Reads`, `Writes` and `QA` lines too.
 
 ### 5. Write `wiki/plan.md`
 
-Replace the stub: header (base branch + the discipline reminder from the template),
-then `## Risk contracts`, then the ordered phases. Keep it scannable. Update
+Replace the stub: header (base branch + the discipline reminder from the template,
+plus `**Parked until the evidence decision:** …` when the human evidence gate blocks
+phases; exact label, `references/phase-contract.md`), then `## Risk contracts`, then
+the ordered phases. Keep it scannable. Update
 `wiki/index.md` so [[plan]] reflects it's filled and list the new ADRs under the
 Decisions section.
 
@@ -135,7 +139,8 @@ End with the `FORGE_RESULT` line from `../forge/references/headless.md`.
   as **too large to build well** is engineering judgment, and it's required: when
   the phases exceed what can be built soundly, say so, propose the buildable
   shape, and record the cut in `improvements.md` as a deliberate scope decision.
-  Reorder and slice for soundness; keep the ambition the brief set.
+  Reorder and slice for soundness; keep the ambition the brief set. A note in the
+  plan that it is large is not the cut: the phases past the buildable shape leave it.
 - And don't add parts the brief doesn't demand. Economy of means keeps the ambition
   while removing machinery; it applies to the software, not to the plan — which
   should be as thorough as the build needs (`../forge-principles/references/simplicity.md`).

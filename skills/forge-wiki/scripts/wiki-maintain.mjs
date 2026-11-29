@@ -8,7 +8,7 @@
 // Without --fix it only reports. --fix regenerates indexes and adds missing Timelines.
 // It never deletes, moves, merges or splits anything.
 
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join, relative, basename, dirname, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -242,7 +242,7 @@ export function maintain({ wikiDir, fix = false, today = new Date().toISOString(
   return { topics: topics.length, articles: articleCount, issues, fixed, report };
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname);
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(new URL(import.meta.url));
 if (isMain) {
   const wikiDir = opt('--wiki', 'wiki');
   if (!existsSync(wikiDir)) {

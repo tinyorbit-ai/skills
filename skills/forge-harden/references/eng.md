@@ -146,8 +146,14 @@ earlier), never marked parallel.
 ### 4. Fix policy
 
 - **Objective findings** (gap exists, gate too weak, edge missing) → fix
-  `wiki/plan.md` in place. Strengthen the phase, add a phase, harden the
-  gate. No permission needed for objectively broken.
+  `wiki/plan.md` in place. Strengthen the phase or harden the gate. No
+  permission needed for objectively broken. A fix that adds a phase or a part
+  is objective only when the ask cannot work without it; otherwise return it
+  as a taste decision with its size. Merging phases is not a fix either:
+  phases are slices, not parts.
+- **Unchecked claims** → a bullet marked `(unverified)`, or a gate that names a
+  count, file, fixture or command, is checked against the repo now. One that
+  does not hold is a high-severity finding.
 - **Subjective / taste** (a tradeoff with no right answer) → return as taste
   decision for the orchestrator's batch. Decision Brief shape (`../forge/references/question-style.md`).
 

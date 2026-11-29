@@ -93,7 +93,7 @@ When the phase's work is complete and committed on its branch:
    (root-cause via `forge-debug` if non-trivial) before handing off — don't pass a
    broken phase to review.
 2. Hand to **`forge-review`** for the full security / tests / strict-types /
-   optional-Codex / auto-fix pass. Do not run `forge-ship` from here — review gates
+   cross-model / auto-fix pass. Do not run `forge-ship` from here — review gates
    shipping.
 3. Report: phase built, branch, commits, gate status, handing to review.
 
