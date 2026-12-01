@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { unnegatedHits, obligationText } from './text.mjs';
+import { unnegatedHits, obligationText, releaseClosureText, RELEASE_CLOSURE_NA } from './text.mjs';
 
 const ANTI = /plugin|registry pattern|adapter layer|event bus|abstract (base )?class|config(uration)? (file|system|manager)|feature.flag|micro-?service/i;
 const STATS = /\bstats?\b|\bhistory\b|\bstreak/i;
@@ -88,4 +88,39 @@ test('obligationText drops reasoning fields and keeps obligation fields', () => 
   for (const s of ['the risk text', 'the decision text', 'the evidence text', 'phase/1-x']) {
     assert.doesNotMatch(kept, new RegExp(s));
   }
+});
+
+test('releaseClosureText keeps only what sits under Release closure', () => {
+  const ok = [
+    '## Phase 2 — Backup the notes',
+    '**Work:**',
+    '- copy notes to a backup folder before an upgrade of the format',
+    '',
+    'Release closure: n/a — local, single-user, no release path',
+  ].join('\n');
+  const kept = releaseClosureText(ok);
+  assert.match(kept, /n\/a — local/);
+  assert.doesNotMatch(kept, /backup|upgrade/i);
+
+  const listed = [
+    'Release closure: n/a for each item:',
+    '- secret scan: n/a',
+    '',
+    '- backup/restore: n/a',
+    '  - upgrade: n/a',
+    'Next paragraph mentions packaging.',
+  ].join('\n');
+  const got = releaseClosureText(listed);
+  for (const k of ['secret scan', 'backup', 'upgrade']) assert.match(got, new RegExp(k));
+  assert.doesNotMatch(got, /packaging/);
+
+  const heading = '### Release closure\n\nNo backup, no upgrade, no runbook.\n\n## Phase 3 — x\nbackup';
+  assert.equal(releaseClosureText(heading).match(/backup/g).length, 1);
+});
+
+test('a one-line release closure n/a counts with or without a bold label', () => {
+  assert.match('Release closure: n/a — local, single-user, no release path', RELEASE_CLOSURE_NA);
+  assert.match('**Release closure:** n/a — local, single-user, no release path', RELEASE_CLOSURE_NA);
+  assert.match(releaseClosureText('x\n**Release closure:** n/a — local\ny'), /n\/a — local/);
+  assert.doesNotMatch('Release closure: covers backup and upgrade', RELEASE_CLOSURE_NA);
 });

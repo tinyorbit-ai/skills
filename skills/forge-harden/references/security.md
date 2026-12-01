@@ -120,7 +120,7 @@ findings (per `../forge/references/scoring.md`) — visible compounding, so the 
 sees the threat surface shrinking (or growing) run over run.
 
 Orchestrator folds into the plan's `## Review` section. Standalone: write
-the section yourself and present the taste batch.
+the section yourself, using the template in `review-block.md`, and present the taste batch.
 
 ## Rules
 

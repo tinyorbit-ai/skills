@@ -37,6 +37,7 @@ test('the block stays short and links wiki/RULES.md, which holds the full rules'
   assert.match(block, /`wiki\/RULES\.md`/);
   assert.match(block, /wiki\/decisions\//);
   assert.match(block, /wiki\/notes\//);
+  assert.match(block, /Read a wiki file again right before you write it[\s\S]*do not switch branch or stash/);
   const rules = read(dir, 'wiki/RULES.md');
   assert.match(rules, /^# Agent rules — forge-init-/);
   assert.match(rules, /### Ambient capture/);

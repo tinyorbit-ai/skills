@@ -149,7 +149,7 @@ moment let `forge-dx` (runtime) test reality against what the plan
 promised — the boomerang: plan said 3 minutes, reality says 8.
 
 Orchestrator folds into the plan's `## Review` section. Standalone: write
-the section yourself and present the taste batch.
+the section yourself, using the template in `review-block.md`, and present the taste batch.
 
 ## Rules
 

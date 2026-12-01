@@ -95,3 +95,29 @@ export function unnegatedHits(text, hitRe, suppressors = [NEGATION, NON_FEATURE_
   const all = Array.isArray(suppressors) ? suppressors : [suppressors];
   return logicalLines(text).filter((l) => hitRe.test(l) && !all.some((re) => re.test(l)));
 }
+
+// The text a plan writes under "Release closure": each line that names it, plus the
+// list or indented lines right after it (to the next heading when the line is a heading).
+// The tiny-plan check counts release items here only, so a plan whose one-line
+// `Release closure: n/a` sits beside a feature that mentions a backup is not failed.
+export function releaseClosureText(plan) {
+  const lines = plan.split('\n');
+  const out = [];
+  const listy = (l) => /^\s*(?:[-*+]|\d+\.)\s|^\s{2,}\S/.test(l);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/release closure/i.test(lines[i])) continue;
+    out.push(lines[i]);
+    const heading = /^#/.test(lines[i]);
+    let j = i + 1;
+    for (; j < lines.length; j++) {
+      const l = lines[j];
+      if (heading ? /^#/.test(l) : !(listy(l) || (l.trim() === '' && listy(lines[j + 1] ?? '')))) break;
+      out.push(l);
+    }
+    i = j - 1;
+  }
+  return out.join('\n');
+}
+
+// A one-line `Release closure: n/a`, with or without a bold label (`**Release closure:** n/a`).
+export const RELEASE_CLOSURE_NA = /Release closure\**:?\**\s*(?:—|-|is)?\s*n\/a/i;

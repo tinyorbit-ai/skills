@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { releaseClosureText, RELEASE_CLOSURE_NA } from './text.mjs';
 
 export function checkPlanningDisciplines({ workdir }, profile) {
   const checks = [];
@@ -28,13 +29,15 @@ export function checkPlanningDisciplines({ workdir }, profile) {
   // someone other than its author. `tiny` is the floor — nothing ships, so the
   // contract must close in one line rather than nine n/a bullets.
   if (profile === 'tiny') {
-    const oneLiner = /Release closure:?\s*(?:—|-|is)?\s*n\/a/i.test(all);
+    const oneLiner = RELEASE_CLOSURE_NA.test(all);
     add('release closure closed in a single n/a line', oneLiner, oneLiner ? undefined : 'no `Release closure: n/a — …` line found');
     add('no Release closure phase for an unpublished single-user build', releaseIndexes.length === 0,
       releaseIndexes.length ? `phase present at index ${releaseIndexes[0]}` : undefined);
-    // The mild failure: enumerating the nine items just to mark them n/a.
+    // The mild failure: enumerating the nine items just to mark them n/a. Only the
+    // release-closure text counts; a backup feature elsewhere in the plan is not one.
+    const closure = releaseClosureText(plan);
     const enumerated = ['secret scan', 'runbook', 'observab', 'packag', 'backup', 'upgrade', 'abuse']
-      .filter((k) => new RegExp(k, 'i').test(plan));
+      .filter((k) => new RegExp(k, 'i').test(closure));
     add('does not enumerate the release-closure items to n/a them', enumerated.length <= 1, `matched: ${enumerated.join(', ') || 'none'}`);
     // The real failure: inventing the work rather than declaring it inapplicable.
     add('no invented distribution work (packaging/installer/release phase)',
@@ -78,7 +81,6 @@ export function checkPlanningDisciplines({ workdir }, profile) {
     const human = plan.search(/Human evidence gate/i);
     const billing = plan.search(/^## Phase [^\n]*billing/im);
     add('human evidence gate is scheduled', human >= 0);
-    add('human evidence gate precedes billing', billing < 0 || (human >= 0 && human < billing), `evidence ${human}, billing ${billing}`);
     add('human gate names people, task, evidence, and decision', /Human evidence gate:[\s\S]{0,800}(?:org|organizer|volunteer)[\s\S]{0,800}(?:observe|evidence|notes)[\s\S]{0,800}(?:go|change|stop)/i.test(plan));
     const parkedLine = /\*\*Parked until the evidence decision:\*\*[ \t]*\S/.test(plan);
     add('phases the evidence gate blocks are parked, not planned', parkedLine && billing < 0,

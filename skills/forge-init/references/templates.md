@@ -363,5 +363,6 @@ Verbs (for ingested rows): `Compiled` · `Reinforced` · `Refined` · `Contradic
 - **Durable context the user mentions** (a constraint, a deadline, a directive) → `wiki/knowledge/` in the same turn, via `forge-wiki`.
 - **Phases** run on `phase/<n>-<slug>` off the base branch (never commit on it) and merge back as one squashed commit once the gate is green, with one `wiki/build-log.md` entry.
 - **Projects:** another project keeps its record in `wiki/projects/<slug>/` and builds on `phase/<slug>-<n>-<name>`.
+- **Another session may share this checkout.** Read a wiki file again right before you write it, change only your own section or lines, and never rewrite a whole file from memory. Add `wiki/index.md` links with `forge-wiki`'s maintain script (`--fix`), not by hand. If the working tree has uncommitted changes you did not make, do not switch branch or stash: stop and say so.
 <!-- END:forge-wiki-rules -->
 ```

@@ -148,6 +148,7 @@ if (!allScope || inScope('forge-plan')) {
     ['forge-discovery', 'references/brief-contract.md', /\*\*The ask\*\*[\s\S]*word for word[\s\S]*\*\*Beyond the ask\*\*/i, 'the ask is kept and growth is listed'],
     ['forge-scope', 'SKILL.md', /Measure against the ask[\s\S]*size check[\s\S]*no bolder version and no unlocks/i, 'size check before the ambition check'],
     ['forge-plan', 'references/phase-contract.md', /Check what a phase cites[\s\S]*\(unverified\)/i, 'cited counts, files and commands are checked'],
+    ['forge-retro', 'SKILL.md', /Prune `wiki\/learnings\.md`[\s\S]*contradicted[\s\S]*enforced by a test, lint,\s+rule or ADR[\s\S]*Merge duplicates[\s\S]*count before and after/i, 'retro prunes learnings'],
     ['forge-harden', 'references/security.md', /Release-closure audit[\s\S]*authz matrix[\s\S]*packaged-artifact secret scan/i, 'security release closure'],
   ];
   for (const [skill, rel, pattern, label] of contracts) {
