@@ -56,12 +56,12 @@ auto-fixable and `--fix` was passed.
     file/path, check the path still exists; flag `STALE: <rule> references deleted
     <path>` as a retire candidate. Entries missing a `confidence N/10` are flagged
     too. *Auto-fixable* under `--fix` for the confidence field only (default it to
-    `5/10 (backfilled)`); retiring a rule is a user call.
+    `5/10 (backfilled)`); retiring a rule is left to `forge-retro`.
 17. **Contradicting learnings.** Flag pairs of learnings whose rules conflict
     ("always X" vs. a later "never X" without the earlier one being struck) — the
     older one is a retire candidate. Also flag struck (`~~…~~`) entries missing the
-    `retired <date> — <why>` annotation. *Report* — resolving a contradiction is a
-    user call.
+    `retired <date> — <why>` annotation. *Report* — `forge-retro` resolves
+    contradictions.
 
 ## Report format
 

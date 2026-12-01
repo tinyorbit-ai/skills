@@ -34,15 +34,13 @@ it's a convenience, not a contract.
 
 1. Write the file under `wiki/.forge/` (e.g. `specimen.html`,
    `explore-<surface>.html`).
-2. **Serve it and open it — don't just point at the path.** The default recipe,
-   verbatim (background the server so it survives the turn):
-   ```
-   cd wiki/.forge && python3 -m http.server 4173 &
-   curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/<file>.html   # expect 200
-   open "http://127.0.0.1:4173/<file>.html"    # macOS; xdg-open on Linux
-   ```
-   Report the clickable URL (prefer the machine's reachable host over a raw
-   localhost IP when one is set up); if the port is taken, use the next one.
+2. **Serve it and open it — don't just point at the path.** Serve the folder with
+   a static server, started with the harness's background mode (not a trailing
+   `&`), on a port that is free right now (another session may hold a fixed one).
+   Check the page returns 200, then open it. Give the user a URL whose host they
+   can reach from their other devices: the machine's network host name or IP,
+   `localhost` only when nothing else is known. Example only, adapt it:
+   `python3 -m http.server <free-port> --directory wiki/.forge`.
    Opening the raw file is the last resort only when no server can run at all —
    and say so when it happens.
 3. Tell the user: react per section, copy the feedback, paste it back here.

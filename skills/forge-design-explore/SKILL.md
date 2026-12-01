@@ -70,6 +70,18 @@ For each variant, produce:
 
 ### 3. Present the variants
 
+**If the loupe MCP is available** (Loupe, the local Mac design app; shotgun steps
+in the `loupe` skill's shotgun reference), run the variants as a Loupe round
+instead of the served board:
+
+1. `start_shotgun({ question, subject, kind: "screen", device | width/height, variants: [{ name, axis }] })` — one variant per shape, laid out on a "Shotgun" page.
+2. Fill each variant with real content, one section per `write_html`, `review_checkpoint` after each.
+3. `ask_pick({ roundId })` opens the owner's Pick bar; tell them where the round is, with your recommendation.
+4. `get_pick({ roundId, waitMs: 240000 })` (headless: once, no wait): `none` → new round on a different axis; `open` → say again where the round is and end your turn (call `get_pick` first next turn), or with no one there the headless path in step 4; `picked` → step 4, where `lock_pick` writes the DESIGN.md line.
+
+Never pick for the owner; the pick is their click in the app. When the loupe MCP
+doesn't answer (headless Linux worker, no app), use the board below.
+
 **Default — an HTML file with a feedback system.** Write the variants to
 `wiki/.forge/explore-<surface>.html` (a project's go to
 `wiki/projects/<slug>/design/explore-<surface>.html`) and open it (generate-and-open
@@ -99,7 +111,8 @@ confirm it with one quick `AskUserQuestion`):
   variant in its Work bullets. `forge` and `../forge/scripts/status.mjs` parse this exact line;
   while it still says `explore`, the build loop waits.
 - If the project has a `DESIGN.md`, append a one-line entry pointing at
-  the new ADR.
+  the new ADR. With a Loupe round, `lock_pick({ roundId, adr: "<the ADR's path>" })`
+  writes that line instead.
 - Append to the taste profile (`wiki/.forge/taste.md`, format per `../forge/references/wiki.md`): the approved variant's axis values, and
   any variant the user *rejected with a reason* — rejections steer future
   explorations as much as approvals.
