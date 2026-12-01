@@ -56,6 +56,12 @@ synthesis you can act on. The only forge skill that reasons across the whole arc
    - Prepend a dated entry to `wiki/retro.md` (the synthesis above, tight).
    - Promote durable lessons into `wiki/learnings.md` (so future builds enforce
      them) and concrete deferrals/action items into `wiki/improvements.md`.
+   - **Prune `wiki/learnings.md`** so it does not only grow. Delete an entry that is
+     struck as retired, contradicted by a later one, or now enforced by a test, lint,
+     rule or ADR (name where it went). Merge duplicates into one entry. Git history
+     is the record; no archive file. With the user there, ask one question for the
+     doubtful ones; headless, remove only the clear cases and list the doubtful ones.
+     Report the entry count before and after.
    - File the deletion candidates as a **`## Subtract`** section in
      `wiki/improvements.md`, each with the phase that obsoleted it and the caller
      check that found it dead — so a later phase can act on them as ordinary work.
