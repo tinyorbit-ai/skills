@@ -10,7 +10,7 @@ writes the block itself. Append (or replace) the section in `wiki/plan.md`:
 **Size (before → after hardening):** phases <N>→<M> · risk contracts <N>→<M> · parts <N>→<M>
 **Mode:** interactive | --auto
 **Personas run:** eng, security[, design][, dx][, scope]
-**Adversarial reviewer:** <codex | gemini | claude | none — reason>
+**Adversarial reviewer:** <codex | antigravity | claude | none — reason>
 
 ### Findings fixed
 - <persona>: <one-line summary of what was fixed in the plan>

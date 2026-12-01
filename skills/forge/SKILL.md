@@ -169,7 +169,7 @@ End with the crack-on summary block from `references/crack-on.md`.
 - `references/branch-discipline.md` — phase/branch/squash/gate contract
 - `references/wiki.md` — wiki layout (incl. `learnings.md` + taste profile), ADR format, capture rule
 - `references/projects.md` — several projects in one repo: which one, where its files live, its branches
-- `references/reviewer-agents.md` — adversarial reviewer abstraction (codex/gemini/claude); used by forge-harden and forge-review
+- `references/reviewer-agents.md` — adversarial reviewer abstraction (codex/antigravity/claude); used by forge-harden and forge-review
 - `references/question-style.md` — Decision Brief format for AskUserQuestion calls; used wherever a real decision is surfaced
 - `references/headless.md` — no-human rule, the Codex question tool, the `FORGE_RESULT` line
 - `scripts/status.mjs` — deterministic state + next action (`--json`)
