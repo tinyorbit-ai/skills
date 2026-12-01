@@ -350,6 +350,12 @@ no network.
   `.claude/skills`. Graded with the case's own check.mjs: PASS 2/2 (49/49 and 44/44
   required checks; 4 phases both runs; the parked line present both runs). No judge
   scores.
+- **2026-11-30** · tier 2 `forge-planning-disciplines-tiny` on merged main `3bae207`,
+  an in-session Opus run (not a runner run): 18/19 required checks, 2 phases, a
+  one-line release closure. The one failing check was "does not enumerate the
+  release-closure items" (matched: backup, upgrade), which main before the change
+  also failed. Fixed in branch forge/audit-leftovers: the check now reads only the
+  text under Release closure.
 - **Note on `forge-planning-disciplines-tiny`.** It fails "does not enumerate the
   release-closure items" on main too (0/2 on 2026-11-27). A run can also pick up the
   globally installed skills instead of the branch's. So tiny is re-run after the
