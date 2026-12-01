@@ -178,8 +178,8 @@ If a previous `## Review` block exists in the plan, lead with the trend
 line per `../forge/references/scoring.md` ("eng findings: 6 last harden → 2 now").
 
 The orchestrator (`forge-harden`) folds this into the `## Review` section in
-`wiki/plan.md`. When run standalone, also write that section yourself and
-present the taste batch directly.
+`wiki/plan.md`. When run standalone, also write that section yourself, using the template in
+`review-block.md`, and present the taste batch directly.
 
 ## Rules
 
