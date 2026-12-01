@@ -13,7 +13,7 @@ Claude and review with Codex, drive from Codex and review with Antigravity, etc.
 | Agent | CLI | Headless invocation | Notes |
 |---|---|---|---|
 | Codex (OpenAI) | `codex` | `codex exec -s read-only --skip-git-repo-check "<prompt>"` | forge's original reviewer |
-| Antigravity (Google) | `agy` | `agy --mode plan --model gemini-3.1-pro-high --print-timeout 5m -p "<prompt>"` | Select a Google model explicitly; agy also offers Claude |
+| Antigravity (Google) | `agy` | `agy --mode plan --sandbox --model gemini-4-neon-high --print-timeout 5m --add-dir "<artifact-dir>" -p "<prompt>"` | Name a Google model from `agy models`; agy also offers Claude |
 | Claude (Anthropic) | `claude` | `claude -p --permission-mode plan --model claude-opus-5-5 "<prompt>"` | Different family when Codex or Antigravity's Google model drives |
 
 The reviewer reads; it never writes. Every invocation carries its read-only flag
@@ -21,7 +21,17 @@ The reviewer reads; it never writes. Every invocation carries its read-only flag
 get past an error; a reviewer that can't run read-only is a skipped pass.
 
 **Antigravity CLI** supports headless reviews through `agy -p`. Use version 1.3.0
-or later for the flags above. The retired `gemini` executable is never used.
+or later for the flags above. `--mode plan` is what keeps it read-only: in the
+default mode `agy -p` edits files when asked. In plan mode it may answer with an
+implementation plan instead of a review, so for `agy` append to the envelope:
+*"Open the artifact with your file viewing tool and run no shell commands. This is
+a review question, not a task: do not write an implementation plan and make no
+changes. Your final message is the findings themselves, as plain text."*
+`--add-dir` lets it open the artifact outside the repo; a shell read is denied in
+headless mode and `agy` then exits 0 with empty output, which the check below
+already treats as a skipped pass.
+The `--model` value must be an id that `agy models` lists on that machine; if it
+is rejected, pick the current top Google model from that list. The retired `gemini` executable is never used.
 Existing `reviewer: gemini` / `FORGE_REVIEWER=gemini` values are aliases for
 `antigravity`; resolve them to `agy` before probing or invoking a reviewer.
 
@@ -84,7 +94,7 @@ codex exec -s read-only --skip-git-repo-check "<envelope text> — the artifact 
 the file $ART; read it before answering."
 ```
 
-(Same shape for `agy --mode plan --model gemini-3.1-pro-high --print-timeout 5m -p` / `claude -p --permission-mode plan --model claude-opus-5-5`;
+(Same shape for `agy --mode plan --sandbox --model gemini-4-neon-high --print-timeout 5m --add-dir "$(dirname "$ART")" -p` / `claude -p --permission-mode plan --model claude-opus-5-5`;
 all three can read a file by path.)
 After the call, **verify: exit code 0 AND non-empty output.** Anything else is a
 *skipped* pass — report it as skipped, never as clean.
