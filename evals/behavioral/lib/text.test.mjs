@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { unnegatedHits, obligationText, releaseClosureText } from './text.mjs';
+import { unnegatedHits, obligationText, releaseClosureText, RELEASE_CLOSURE_NA } from './text.mjs';
 
 const ANTI = /plugin|registry pattern|adapter layer|event bus|abstract (base )?class|config(uration)? (file|system|manager)|feature.flag|micro-?service/i;
 const STATS = /\bstats?\b|\bhistory\b|\bstreak/i;
@@ -116,4 +116,11 @@ test('releaseClosureText keeps only what sits under Release closure', () => {
 
   const heading = '### Release closure\n\nNo backup, no upgrade, no runbook.\n\n## Phase 3 — x\nbackup';
   assert.equal(releaseClosureText(heading).match(/backup/g).length, 1);
+});
+
+test('a one-line release closure n/a counts with or without a bold label', () => {
+  assert.match('Release closure: n/a — local, single-user, no release path', RELEASE_CLOSURE_NA);
+  assert.match('**Release closure:** n/a — local, single-user, no release path', RELEASE_CLOSURE_NA);
+  assert.match(releaseClosureText('x\n**Release closure:** n/a — local\ny'), /n\/a — local/);
+  assert.doesNotMatch('Release closure: covers backup and upgrade', RELEASE_CLOSURE_NA);
 });

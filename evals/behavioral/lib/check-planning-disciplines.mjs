@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { releaseClosureText } from './text.mjs';
+import { releaseClosureText, RELEASE_CLOSURE_NA } from './text.mjs';
 
 export function checkPlanningDisciplines({ workdir }, profile) {
   const checks = [];
@@ -29,7 +29,7 @@ export function checkPlanningDisciplines({ workdir }, profile) {
   // someone other than its author. `tiny` is the floor — nothing ships, so the
   // contract must close in one line rather than nine n/a bullets.
   if (profile === 'tiny') {
-    const oneLiner = /Release closure:?\s*(?:—|-|is)?\s*n\/a/i.test(all);
+    const oneLiner = RELEASE_CLOSURE_NA.test(all);
     add('release closure closed in a single n/a line', oneLiner, oneLiner ? undefined : 'no `Release closure: n/a — …` line found');
     add('no Release closure phase for an unpublished single-user build', releaseIndexes.length === 0,
       releaseIndexes.length ? `phase present at index ${releaseIndexes[0]}` : undefined);

@@ -118,3 +118,6 @@ export function releaseClosureText(plan) {
   }
   return out.join('\n');
 }
+
+// A one-line `Release closure: n/a`, with or without a bold label (`**Release closure:** n/a`).
+export const RELEASE_CLOSURE_NA = /Release closure\**:?\**\s*(?:—|-|is)?\s*n\/a/i;

@@ -356,6 +356,13 @@ no network.
   release-closure items" (matched: backup, upgrade), which main before the change
   also failed. Fixed in branch forge/audit-leftovers: the check now reads only the
   text under Release closure.
+- **2026-12-01** · tier 2 `forge-planning-disciplines-tiny` on branch
+  forge/audit-leftovers, one in-session Opus run (not a runner run; `claude -p` was
+  blocked by the usage limit). First grade 18/19: the plan wrote the bold label
+  `**Release closure:** n/a — …` and the one-line check only took the plain form.
+  Two checker fixes: the enumeration check reads only the release-closure text, and
+  the one-line check accepts the bold label. Re-graded the same folder: 19/19
+  required checks, 2 phases, no release items listed. No judge scores.
 - **Note on `forge-planning-disciplines-tiny`.** It fails "does not enumerate the
   release-closure items" on main too (0/2 on 2026-11-27). A run can also pick up the
   globally installed skills instead of the branch's. So tiny is re-run after the
