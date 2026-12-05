@@ -256,8 +256,9 @@ test('when the reader fails the links are kept and the HUD says so', async ($, o
   expect(links.map(link => link.props['href'])).toEqual(['https://hud.example.com/app', 'https://docs.example.com/hud'])
   expect(await ui.find({ text: /reader failed \(api-error\)/ })).toBeDefined()
 
+  // The band is for questions only: a failed reading stays in the pane.
   const band = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...BAND })
-  expect(await band.find({ text: /reader failed: api-error/ })).toBeDefined()
+  expect(await band.find({ text: /HUD/ })).toBeUndefined()
 })
 
 test('a background shell shows while it runs, and a pull request it opened is a link', async ($, on) => {
@@ -291,9 +292,9 @@ test('a background shell shows while it runs, and a pull request it opened is a 
   expect(w.read).toHaveLength(0)
 })
 
-test('the band stays out of the way until there is something, then sums it up', async ($, on) => {
+test('the band is one row, and only while a question waits and the pane is shut', async ($, on) => {
   const clock = mock.clock(on, { now: 6_000_000 })
-  const w = world(FIRST)
+  const w = world(FIRST, reading({ open: [] }))
   machine(on, w)
 
   for (const surface of SURFACES) {
@@ -308,15 +309,26 @@ test('the band stays out of the way until there is something, then sums it up', 
 
   for (const surface of SURFACES) {
     const band = await $.ui.mount({ plugin: 'hud', surface, ...BAND })
-    expect(await band.find({ text: /1 need you · 1 answer · 2 links/ })).toBeDefined()
-    expect(await band.find({ type: 'Text', text: /^Should I bump forge-gate so both bands stack\?$/ })).toBeDefined()
-    expect(await band.find({ text: /Yes\. The band and the pane both draw there\./ })).toBeDefined()
-    expect(await band.findAll({ type: 'Link' })).toHaveLength(surface === 'terminal' ? 2 : 1)
+    expect(await band.find({ text: /^1 need you$/ })).toBeDefined()
+    expect(await band.find({ text: /Should I bump forge-gate so both bands stack\?/ })).toBeDefined()
+    // Answers, links and heads-ups live in the pane.
+    expect(await band.find({ text: /Yes\. The band and the pane both draw there\./ })).toBeUndefined()
+    expect(await band.findAll({ type: 'Link' })).toHaveLength(0)
+    expect(await band.find({ text: /Not checked/ })).toBeUndefined()
+    await band.press({ key: 'band-answer-q6000001-0' })
     await band.unmount()
   }
+  expect(w.filled).toEqual(Array(2).fill('About "Should I bump forge-gate so both bands stack?": '))
 
   const survey = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...BAND, props: { ...BAND.props, hasSurvey: true } })
   expect(await survey.find({ text: /HUD/ })).toBeUndefined()
+
+  // Answered: nothing needs the person, so the band goes, links or not.
+  await $.prompt.submit(typed('no, leave it'))
+  await $.turn.complete(ended('Leaving forge-gate alone.', 'turn-2'))
+  await clock.advance(5)
+  const after = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...BAND })
+  expect(await after.find({ text: /HUD/ })).toBeUndefined()
 })
 
 test("a subagent's turn, an interrupted turn and an empty reply are not read", async ($, on) => {
@@ -391,9 +403,6 @@ test('a did-you-know stays up after its turn, and the heads-ups do not', async (
     'Did you know? A pane opened unasked only seats on a wide terminal.',
   ])
 
-  // With no heads-up to show, the band carries the newest one.
-  const band = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...BAND })
-  expect(await band.find({ text: /Did you know\? Hooks on turn\.complete hold the turn open\./ })).toBeDefined()
 })
 
 // The banner's top row as text: every cell is three little-endian u32s, the first its glyph.
@@ -403,7 +412,7 @@ const titleOf = (cells: string, columns: number): string => {
   return Array.from({ length: columns }, (_, x) => String.fromCodePoint(words[x * 3] ?? 32)).join('')
 }
 
-test('the banner drifts at rest and runs while a turn works', async ($, on) => {
+test('motion: always drifts the banner at rest and runs it while a turn works', { options: { motion: 'always' } }, async ($, on) => {
   const clock = mock.clock(on, { now: 9_500_000 })
   const w = world(FIRST)
   machine(on, w)
@@ -459,4 +468,124 @@ test('motion: off keeps the banner still and only changes its label', { options:
   await $.turn.start({ text: 'go', turnId: 'turn-1' })
   await clock.advance(2_000)
   expect(w.blits.map(cells => titleOf(cells, 48).trim().replace(/ +/g, ' '))).toEqual(['▚ HUD working'])
+})
+
+test('the reader lists what still waits, and a question it leaves out closes for good', async ($, on) => {
+  const clock = mock.clock(on, { now: 10_000_000 })
+  const w = world(
+    reading({ asks: ['Deploy to staging first?', 'Keep the old flag?'] }),
+    // The person went ahead: the reader keeps only the flag question open.
+    reading({ open: ['q10000001-1'], asks: [] }),
+    // A later reply repeats the answered question: it does not come back.
+    reading({ open: ['q10000001-1'], asks: ['Deploy to staging first?'] }),
+  )
+  machine(on, w)
+
+  await $.turn.complete(ended('Deploy to staging first? Keep the old flag?'))
+  await clock.advance(5)
+  await $.prompt.submit(typed('staging is fine, go'))
+  await $.turn.complete(ended('Deployed to staging.', 'turn-2'))
+  await clock.advance(5)
+
+  const ui = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...PANE })
+  expect(await ui.find({ text: 'Deploy to staging first?' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^Keep the old flag\?$/ })).toBeDefined()
+
+  await $.turn.complete(ended('As I asked: deploy to staging first?', 'turn-3'))
+  await clock.advance(5)
+  expect(await ui.find({ text: 'Deploy to staging first?' })).toBeUndefined()
+})
+
+test('a question left open through two later turns drops off', async ($, on) => {
+  const clock = mock.clock(on, { now: 11_000_000 })
+  const w = world(reading({ asks: ['Rename the table?'] }), reading({ open: ['q11000001-0'] }))
+  machine(on, w)
+
+  await $.turn.complete(ended('Rename the table?'))
+  await clock.advance(5)
+  await $.turn.complete(ended('Working on the API instead.', 'turn-2'))
+  await clock.advance(5)
+  const ui = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...PANE })
+  expect(await ui.find({ type: 'Text', text: /^Rename the table\?$/ })).toBeDefined()
+
+  await $.turn.complete(ended('Still on the API.', 'turn-3'))
+  await clock.advance(5)
+  expect(await ui.find({ text: 'Rename the table?' })).toBeUndefined()
+  expect(await ui.find({ text: 'Nothing needs you' })).toBeDefined()
+})
+
+test('readings run one at a time, so the second sees what the first found', async ($, on) => {
+  const clock = mock.clock(on, { now: 12_000_000 })
+  const w = world(reading({ asks: ['Use Postgres?'] }), reading({ open: [] }))
+  machine(on, w)
+
+  // Two turns end before either is read.
+  await $.turn.complete(ended('Use Postgres?'))
+  await $.prompt.submit(typed('yes postgres'))
+  await $.turn.complete(ended('Postgres it is.', 'turn-2'))
+  await clock.advance(5)
+
+  expect(w.read).toHaveLength(2)
+  expect(JSON.parse(w.read[1]?.prompt ?? '{}').open).toEqual([{ id: 'q12000001-0', text: 'Use Postgres?' }])
+  const ui = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...PANE })
+  expect(await ui.find({ text: 'Nothing needs you' })).toBeDefined()
+})
+
+test("an interrupted turn or a failed reading keeps the person's words for the next reading", async ($, on) => {
+  const clock = mock.clock(on, { now: 13_000_000 })
+  const w = world(
+    { isAnswered: false, reason: 'api-error', status: 529, error: 'overloaded', usage: { ...USAGE, input_tokens: 0, output_tokens: 0 } },
+    reading({}),
+  )
+  machine(on, w)
+
+  await $.prompt.submit(typed('yes, merge it'))
+  await $.turn.complete({ ...ended('Half a thought'), isAborted: true, reason: 'aborted' })
+  await $.prompt.submit(typed('and tag it'))
+  await $.turn.complete(ended('Merged.', 'turn-2'))
+  await clock.advance(5)
+  expect(JSON.parse(w.read[0]?.prompt ?? '{}').person).toEqual(['yes, merge it', 'and tag it'])
+
+  // That reading failed: its words go to the next one.
+  await $.turn.complete(ended('Tagged.', 'turn-3'))
+  await clock.advance(5)
+  expect(JSON.parse(w.read[1]?.prompt ?? '{}').person).toEqual(['yes, merge it', 'and tag it'])
+})
+
+test("a dialog's answers reach the reader, and a done question can't come back", async ($, on) => {
+  const clock = mock.clock(on, { now: 14_000_000 })
+  const w = world(reading({ asks: ['Which region should it run in?', 'Ship tonight?'] }), reading({ asks: ['Ship tonight?'] }))
+  machine(on, w)
+  on('tool.call', { tool: 'AskUserQuestion' }, ($, e) => ({ result: { questions: e.questions, answers: { 'Which region?': 'LHR' } } }))
+
+  await $.tool.call({
+    tool: 'AskUserQuestion',
+    questions: [{ question: 'Which region?', header: 'Region', multiSelect: false, options: [{ label: 'LHR', description: 'London.' }, { label: 'FRA', description: 'Frankfurt.' }] }],
+  })
+  await $.turn.complete(ended('Running in LHR. Ship tonight?'))
+  await clock.advance(5)
+  expect(JSON.parse(w.read[0]?.prompt ?? '{}').person).toEqual(['Answered in a dialog: "Which region?" → LHR'])
+
+  const ui = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...PANE })
+  await ui.press({ key: 'done-q14000001-1' })
+  await $.turn.complete(ended('Ship tonight?', 'turn-2'))
+  await clock.advance(5)
+  expect(await ui.find({ text: 'Ship tonight?' })).toBeUndefined()
+})
+
+test('the same file with and without a line is one link, moved to the top', async ($, on) => {
+  const clock = mock.clock(on, { now: 15_000_000 })
+  const w = world(
+    reading({ links: [{ kind: 'file', label: '', href: '/Users/me/a.ts:12' }, { kind: 'link', label: '', href: 'https://example.com/docs/' }] }),
+    reading({ links: [{ kind: 'file', label: '', href: '/Users/me/a.ts' }, { kind: 'link', label: '', href: 'https://example.com/docs' }] }),
+  )
+  machine(on, w)
+
+  await $.turn.complete(ended('Files.'))
+  await clock.advance(5)
+  await $.turn.complete(ended('Same files.', 'turn-2'))
+  await clock.advance(5)
+  const ui = await $.ui.mount({ plugin: 'hud', surface: 'terminal', ...PANE })
+  const links = await ui.findAll({ type: 'Link' })
+  expect(links.map(link => link.props['href'])).toEqual(['file:///Users/me/a.ts', 'https://example.com/docs'])
 })
