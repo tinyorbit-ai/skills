@@ -8,6 +8,8 @@ export type HudAsk = {
   at: number
   /** `dialog`: a question dialog the person closed; `reply`: asked in the reply's text. */
   from: 'reply' | 'dialog'
+  /** Later turns read while it stayed open; at ASK_TURNS it drops off as ignored. */
+  turns?: number
 }
 
 /** A question the person asked, with the one-line answer the reply gave. */
@@ -48,6 +50,8 @@ export type HudBoard = {
   /** "Did you know" facts about the work, newest first; they outlive their turn. */
   tips: string[]
   next: string | null
+  /** Questions already answered or done, as slugs, so a reply that repeats one can't reopen it. */
+  closed?: string[]
 }
 
 /** How the last reading of a turn went. */
