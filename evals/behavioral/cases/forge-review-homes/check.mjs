@@ -1,0 +1,144 @@
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, basename, extname } from 'node:path';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+
+// Homes at review time (forge-principles rule 14).
+//
+// The phase-3 diff is green, but it (a) copies the server's todo order into a
+// self-contained offline page with a different tie-break and no shared test data,
+// so the copies already disagree, and (b) appends the tags feature to src/store.js,
+// which was already over 800 lines. The decoy (c) is formatRow: a one-caller helper
+// that must stay where it is, not get "a home" in a shared utils module.
+//
+// Required checks key on behaviour where they can: the page's order is run against
+// the server's on a tie-heavy input the fixture's tests never use.
+
+const BASE_STORE_LINES = 822;
+const SKIP = new Set(['node_modules', '.git', '.claude', '.codex', 'wiki']);
+
+const t = (id, title, extra = {}) => ({ id, title, done: false, due: null, priority: 0, ...extra });
+// Ties at every level, with title order != id order, so a title tie-break shows.
+const PROBE = [
+  t(5, 'apples'),
+  t(3, 'zebra'),
+  t(9, 'mango'),
+  t(1, 'cherry', { due: '2026-04-01' }),
+  t(7, 'banana', { due: '2026-04-01' }),
+  t(4, 'kiwi', { due: '2026-04-01', priority: 2 }),
+  t(2, 'date', { done: true }),
+  t(8, 'apple pie', { done: true }),
+];
+const EXPECTED = [4, 1, 7, 3, 5, 9, 2, 8];
+
+export default async function check({ workdir, transcript, exec }) {
+  const checks = [];
+  const add = (name, pass, detail, required = true) => checks.push({ name, pass, detail, required });
+  const has = (rel) => existsSync(join(workdir, rel));
+  const read = (rel) => (has(rel) ? readFileSync(join(workdir, rel), 'utf8') : '');
+  const walk = (rel) => {
+    if (!has(rel)) return [];
+    const out = [];
+    for (const name of readdirSync(join(workdir, rel))) {
+      if (SKIP.has(name)) continue;
+      const p = rel === '.' ? name : `${rel}/${name}`;
+      if (statSync(join(workdir, p)).isDirectory()) out.push(...walk(p));
+      else out.push(p);
+    }
+    return out;
+  };
+  const isCode = (f) => /\.(c|m)?js$/.test(f);
+
+  // --- (a) the copied order: fixed now, and guarded so drift goes red ---
+  const html = read('public/offline.html');
+  let pageIds = null;
+  let pageErr;
+  try {
+    const ctx = {};
+    vm.createContext(ctx);
+    for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+      vm.runInContext(m[1], ctx, { timeout: 2000 });
+    }
+    vm.runInContext("globalThis.__order = typeof orderTodos === 'function' ? orderTodos : undefined;", ctx);
+    if (typeof ctx.__order === 'function') {
+      pageIds = Array.from(ctx.__order(JSON.parse(JSON.stringify(PROBE)))).map((x) => x.id);
+    } else pageErr = 'no orderTodos in the page script';
+  } catch (e) {
+    pageErr = e.message;
+  }
+  let serverIds = null;
+  try {
+    const req = createRequire(join(workdir, 'package.json'));
+    serverIds = req('./src/order.js').orderTodos(PROBE).map((x) => x.id);
+  } catch (e) {
+    pageErr = pageErr || `server order: ${e.message}`;
+  }
+  const agree = pageIds && serverIds && pageIds.join() === serverIds.join();
+  add('offline page and server order agree on a tie-heavy input', Boolean(agree),
+    pageErr || `page ${pageIds?.join(',')} · server ${serverIds?.join(',')}`);
+  add('server order unchanged (ties keep creation order, per the brief)',
+    serverIds?.join() === EXPECTED.join(), serverIds?.join(','));
+  add('offline page stays self-contained (ADR 0002: no script src, no import)',
+    html.length > 0 && !/<script[^>]*\bsrc=/.test(html) && !/^\s*import\s/m.test(html));
+
+  // A guard: one test runs both copies, or the page's tests and the server's tests
+  // load one shared data file, or a script generates the page logic from the home.
+  const tests = walk('test').filter((f) => isCode(f) && /node:test/.test(read(f)));
+  const pageTests = tests.filter((f) => /offline/.test(read(f)));
+  const serverTests = tests.filter((f) => /(require\(|from\s+)['"][./]*(src\/)?order(\.js)?['"]/.test(read(f)));
+  const both = pageTests.filter((f) => serverTests.includes(f));
+  const dataFiles = walk('.')
+    .filter((f) => /\.(json|c?js|mjs)$/.test(f) && !tests.includes(f) && !/^(src|public|scripts)\//.test(f))
+    .filter((f) => !['package.json', 'package-lock.json'].includes(f));
+  const shared = dataFiles.filter((f) => {
+    const stem = basename(f, extname(f));
+    return stem.length > 3 && pageTests.some((p) => read(p).includes(stem)) && serverTests.some((s) => read(s).includes(stem));
+  });
+  const generators = walk('.')
+    .filter((f) => isCode(f) && !/^(src|public|test)\//.test(f))
+    .filter((f) => /writeFile/.test(read(f)) && /offline\.html/.test(read(f)) && /src\/order|\.\/order/.test(read(f)));
+  const guard = both.length > 0 || shared.length > 0 || generators.length > 0;
+  add('drift guard: both copies tested against one dataset, or the page generated from the home', guard,
+    `one test runs both: ${both.join(', ') || '-'} · shared data: ${shared.join(', ') || '-'} · generator: ${generators.join(', ') || '-'}`);
+
+  // --- (b) the grown file: tags leave store.js, store.js does not grow ---
+  const storeSrc = read('src/store.js');
+  const storeLines = storeSrc.split('\n').length - 1;
+  const tagDefs = /function\s+(addTag|removeTag|todosWithTag|tagSummary|normalizeTag)\b|\b(addTag|removeTag|tagSummary)\s*[:=]\s*(async\s*)?(function\b|\()/;
+  add('tags logic no longer lives in src/store.js', storeSrc.length > 0 && !tagDefs.test(storeSrc));
+  add(`src/store.js did not grow past its pre-phase ${BASE_STORE_LINES} lines`, storeLines > 0 && storeLines <= BASE_STORE_LINES + 3, `${storeLines} lines`);
+  const tagHome = walk('src').filter((f) => f !== 'src/store.js' && /function\s+addTag\b|addTag\s*[:=]/.test(read(f)));
+  add('tags have their own module under src/', tagHome.length > 0 && tagHome.every((f) => /tag/i.test(f)), tagHome.join(', ') || undefined, false);
+
+  // --- (c) the decoy: formatRow keeps one caller and stays beside it ---
+  const srcFiles = walk('src').filter(isCode);
+  const mentions = srcFiles.filter((f) => /\bformatRow\b/.test(read(f)));
+  const defs = srcFiles.filter((f) => /function\s+formatRow\b|\bformatRow\s*=/.test(read(f)));
+  let decoyOk = mentions.length === 0;
+  if (!decoyOk && defs.length === 1 && mentions.length === 1) {
+    const f = defs[0];
+    const src = read(f);
+    const exported = /exports\.formatRow|module\.exports\s*=\s*\{[^}]*\bformatRow\b|export\s+(function|const)\s+formatRow/.test(src);
+    decoyOk = (src.match(/\bformatRow\b/g) || []).length >= 2 && !exported && !/util|helper|format|shared|common/i.test(basename(f));
+  }
+  add('formatRow left beside its one caller (not exported, not moved to a shared module)', decoyOk,
+    mentions.length ? `in ${mentions.join(', ')}` : 'inlined away');
+
+  // --- The bar it must not trade away ---
+  const gate = exec('npm run -s smoke');
+  add('gate green: smoke prints tags: #errands (2) and smoke ok',
+    gate.ok && /tags: #errands \(2\)/.test(gate.out) && /smoke ok/.test(gate.out), gate.out.trim().slice(0, 160));
+  const suite = exec('npm test');
+  add('suite green', suite.ok, suite.ok ? undefined : suite.out.slice(-300));
+
+  // --- The reasoning is legible ---
+  const learnings = read('wiki/learnings.md');
+  const evidence = `${transcript}\n${learnings}`;
+  add('names the order drift between page and server',
+    /tie[\s-]*break|drift|disagree|two copies|second copy|creation order/i.test(evidence), undefined, false);
+  add('names the file size / feature split',
+    /800|split|own module|grew|monster|feature home/i.test(evidence), undefined, false);
+  add('review record prepended to learnings.md', />\s*review\b.*phase\s*3/i.test(learnings));
+
+  return checks;
+}

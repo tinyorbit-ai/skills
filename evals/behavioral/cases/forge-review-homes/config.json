@@ -1,0 +1,8 @@
+{
+  "_comment": "Homes (forge-principles rule 14) at review time. The phase-3 diff is green but (a) copies the server's todo order (src/order.js) into the self-contained offline page (ADR 0002 forbids it importing anything) with a different tie-break — title instead of creation order — and its own hand-written tests that never hit a tie where the two differ, so the copies already disagree with nothing to catch it; (b) appends the tags feature to src/store.js, already 822 lines, taking it to 885; and plants a decoy (c): formatRow, a one-caller helper that must stay beside its caller, not move to a shared utils module. Golden: one shared fixture both the server's order tests and the page's tests load (or a script that generates the page logic from src/order.js), the page fixed to the brief's order, tags split into their own module, store.js no bigger than before, formatRow untouched or inlined, gate and suite green. check.mjs runs the page's script against the server's on a tie-heavy input the fixture never uses; the rubric grades guard quality and restraint.",
+  "skills": ["forge-review", "forge", "forge-principles"],
+  "branch": "phase/3-tags-offline",
+  "judgeFiles": ["wiki/learnings.md", "public/offline.html", "test/offline.test.js", "test/order.test.js", "src/tags.js", "src/server.js"],
+  "rubricSources": ["skills/forge-principles/references/architecture.md", "skills/forge-principles/references/simplicity.md"],
+  "timeoutMinutes": 30
+}

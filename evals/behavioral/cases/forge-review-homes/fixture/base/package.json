@@ -1,0 +1,11 @@
+{
+  "name": "todo",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A small zero-dependency todo app",
+  "scripts": {
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js",
+    "start": "node src/server.js"
+  }
+}

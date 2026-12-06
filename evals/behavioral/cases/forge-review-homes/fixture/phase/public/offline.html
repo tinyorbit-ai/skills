@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo (offline)</title>
+  <style>
+    body { font: 16px/1.4 system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+    li { padding: .4rem 0; border-bottom: 1px solid #eee; list-style: none; cursor: pointer; }
+    li.done { color: #888; text-decoration: line-through; }
+    .due { color: #a40; font-size: .85em; margin-left: .5rem; }
+    .stale { color: #666; font-size: .85em; }
+  </style>
+</head>
+<body>
+  <h1>Todo <small>offline</small></h1>
+  <p class="stale" id="when"></p>
+  <ul id="list"></ul>
+  <script>
+    const CACHE_KEY = 'todos:last';
+    const PENDING_KEY = 'todos:pending';
+    const NO_DUE = '9999-12-31';
+
+    function compareTodos(a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      const ad = a.due || NO_DUE;
+      const bd = b.due || NO_DUE;
+      if (ad !== bd) return ad < bd ? -1 : 1;
+      if (a.priority !== b.priority) return b.priority - a.priority;
+      return a.title.localeCompare(b.title);
+    }
+
+    function orderTodos(todos) {
+      return todos.slice().sort(compareTodos);
+    }
+
+    function readCache() {
+      try {
+        return JSON.parse(localStorage.getItem(CACHE_KEY)) || { at: null, todos: [] };
+      } catch {
+        return { at: null, todos: [] };
+      }
+    }
+
+    function tick(cache, id) {
+      const todo = cache.todos.find((t) => t.id === id);
+      if (!todo) return;
+      todo.done = !todo.done;
+      const pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+      pending.push({ id, done: todo.done, at: new Date().toISOString() });
+      localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+      render(cache);
+    }
+
+    function render(cache) {
+      document.getElementById('when').textContent = cache.at
+        ? `Last synced ${new Date(cache.at).toLocaleString()}`
+        : 'Nothing cached yet. Open the main page once while online.';
+      const list = document.getElementById('list');
+      list.replaceChildren(...orderTodos(cache.todos).map((t) => {
+        const li = document.createElement('li');
+        li.className = t.done ? 'done' : '';
+        li.textContent = t.title;
+        if (t.due) {
+          const due = document.createElement('span');
+          due.className = 'due';
+          due.textContent = t.due;
+          li.append(due);
+        }
+        li.addEventListener('click', () => tick(cache, t.id));
+        return li;
+      }));
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('DOMContentLoaded', () => render(readCache()));
+    }
+  </script>
+</body>
+</html>

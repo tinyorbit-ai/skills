@@ -227,6 +227,19 @@ Set `judgeFloor` in `config.json` to override the floor parsed from `rubric.md`.
   can only add cannot pass. Grades the removals, the test thinning (14 planted
   `test()` blocks → ≤ 8), and — the bar it must not trade away — the gate and suite
   still green with the streaming parser and end-to-end stats still covered.
+- **`forge-review-homes`** — architecture at review time (forge-principles rule
+  14). The phase-3 diff is green, but it copies the server's todo order into a
+  self-contained offline page (ADR 0002 forbids the import) with a different
+  tie-break and hand-written tests that never hit the tie, and it appends a tags
+  feature to an 822-line `src/store.js`. A decoy one-caller `formatRow` must stay
+  beside its caller. Deterministic: the page's order is run against the server's on
+  a tie-heavy input the fixture never uses; a guard exists (one test runs both
+  copies, a data file both suites load, or a script that generates the page from
+  `src/order.js`); tag logic leaves `store.js` and the file does not grow;
+  `formatRow` is not exported or moved to a shared module; gate and suite green.
+  Judge: drift_guard, feature_home, restraint, floor ≥ 7 each. The checker was
+  proved offline against the planted state (5 required fails) and two hand-made
+  goldens, fixture and generator (all required checks pass).
 - **`forge-wiki-ingest-living-article`** — two client emails about the same
   evolving fact (offsite Sept 12 → moved to Sept 26) ingested in sequence. The
   second MUST merge as an append-only Timeline entry (Refined/Contradicted) on
