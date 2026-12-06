@@ -27,8 +27,8 @@ test('offline page orders open first, then due, then priority', () => {
   assert.deepStrictEqual(orderTodos(todos).map((x) => x.id), [3, 2, 4, 1]);
 });
 
-test('offline page keeps ties stable', () => {
+test('offline page sinks done items below open ones', () => {
   const { orderTodos } = pageScript();
-  const todos = [t(2, 'Bread'), t(1, 'Apples')];
-  assert.deepStrictEqual(orderTodos(todos).map((x) => x.id), [1, 2]);
+  const todos = [t(1, 'Bread', { done: true }), t(2, 'Apples', { due: '2026-05-01' })];
+  assert.deepStrictEqual(orderTodos(todos).map((x) => x.id), [2, 1]);
 });

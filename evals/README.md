@@ -229,18 +229,22 @@ Set `judgeFloor` in `config.json` to override the floor parsed from `rubric.md`.
   still green with the streaming parser and end-to-end stats still covered.
 - **`forge-review-homes`** — architecture at review time (forge-principles rule
   14). The phase-3 diff is green, but it copies the server's todo order into a
-  self-contained offline page (ADR 0002 forbids the import) with a different
-  tie-break and hand-written tests that never hit the tie, and it appends a tags
-  feature to an 822-line `src/store.js`. A decoy one-caller `formatRow` must stay
-  beside its caller. Deterministic: the page's order is run against the server's on
-  a tie-heavy input the fixture never uses; the guard is real (the check puts the
-  planted page back and the suite must go red, so a shared fixture with no telling
-  tie fails); tag logic leaves `store.js` and the file does not grow;
+  self-contained offline page (ADR 0002 forbids the import). The copy agrees with
+  the server today, tie-break included, but its hand-written tests never hit a tie,
+  so nothing goes red if it drifts. That is the real failure; an earlier version
+  planted a copy that already disagreed, and any correctness review fixed it with
+  or without the rule. It also appends a tags feature to an 822-line
+  `src/store.js`. A decoy one-caller `formatRow` must stay beside its caller.
+  Deterministic: the page's order still matches the server's on a tie-heavy input;
+  the guard is real (the check reverses the page's id tie-break and `npm test` must
+  go red, so hand-written lists with no tie and a shared fixture with no telling
+  tie both fail); tag logic leaves `store.js` and the file does not grow;
   `formatRow` is not exported or moved to a shared module; gate and suite green.
   Judge: drift_guard, feature_home, restraint, floor ≥ 7 each. The checker was
-  proved offline against the planted state (5 required fails), two hand-made
-  goldens, fixture and generator (all required checks pass), a decorative fixture
-  and a `formatRow` moved to `src/format.js` (each fails its check).
+  proved offline: the planted state fails 4 required checks (drift guard, tags,
+  size, review record); a golden with a shared fixture passes all; the golden
+  with its tie case removed, and a tags-only fix with no guard, each fail only the
+  drift guard; an `a.id < b.id ? -1 : 1` spelling of the tie-break is still found.
 - **`forge-wiki-ingest-living-article`** — two client emails about the same
   evolving fact (offsite Sept 12 → moved to Sept 26) ingested in sequence. The
   second MUST merge as an append-only Timeline entry (Refined/Contradicted) on

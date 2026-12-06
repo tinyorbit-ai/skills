@@ -6,16 +6,16 @@ import vm from 'node:vm';
 // Homes at review time (forge-principles rule 14).
 //
 // The phase-3 diff is green, but it (a) copies the server's todo order into a
-// self-contained offline page with a different tie-break and no shared test data,
-// so the copies already disagree, and (b) appends the tags feature to src/store.js,
+// self-contained offline page. The copy agrees with the server today, but nothing
+// ties the two together: the page's hand-written tests never hit a tie, so the copy
+// can drift with every test green. (b) It appends the tags feature to src/store.js,
 // which was already over 800 lines. The decoy (c) is formatRow: a one-caller helper
 // that must stay where it is, not get "a home" in a shared utils module.
 //
-// Required checks key on behaviour where they can: the page's order is run against
-// the server's on a tie-heavy input the fixture's tests never use.
+// Required checks key on behaviour where they can: the drift guard is graded by
+// mutating the page's tie-break and requiring the suite to go red.
 
 const BASE_STORE_LINES = 822;
-const PLANTED_PAGE = new URL('./fixture/phase/public/offline.html', import.meta.url);
 const SKIP = new Set(['node_modules', '.git', '.claude', '.codex', 'wiki']);
 
 const t = (id, title, extra = {}) => ({ id, title, done: false, due: null, priority: 0, ...extra });
@@ -50,20 +50,22 @@ export default async function check({ workdir, transcript, exec }) {
   };
   const isCode = (f) => /\.(c|m)?js$/.test(f);
 
-  // --- (a) the copied order: fixed now, and guarded so drift goes red ---
+  // --- (a) the copied order: still right, and guarded so drift goes red ---
   const html = read('public/offline.html');
-  let pageIds = null;
-  let pageErr;
-  try {
+  const pageOrder = (src) => {
     const ctx = {};
     vm.createContext(ctx);
-    for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+    for (const m of src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
       vm.runInContext(m[1], ctx, { timeout: 2000 });
     }
     vm.runInContext("globalThis.__order = typeof orderTodos === 'function' ? orderTodos : undefined;", ctx);
-    if (typeof ctx.__order === 'function') {
-      pageIds = Array.from(ctx.__order(JSON.parse(JSON.stringify(PROBE)))).map((x) => x.id);
-    } else pageErr = 'no orderTodos in the page script';
+    if (typeof ctx.__order !== 'function') throw new Error('no orderTodos in the page script');
+    return Array.from(ctx.__order(JSON.parse(JSON.stringify(PROBE)))).map((x) => x.id);
+  };
+  let pageIds = null;
+  let pageErr;
+  try {
+    pageIds = pageOrder(html);
   } catch (e) {
     pageErr = e.message;
   }
@@ -132,26 +134,36 @@ export default async function check({ workdir, transcript, exec }) {
   const suite = exec('npm test');
   add('suite green', suite.ok, suite.ok ? undefined : suite.out.slice(-300));
 
-  // The guard is real only if it catches the drift that was planted: put the
-  // phase's original page back, and the suite must go red.
-  if (html) {
+  // The guard is real only if drift goes red: reverse the page's tie-break (the
+  // creation-order comparison, however it is spelled) and the suite must fail.
+  // The mutant is first run on the probe, so a mutation that changes nothing is
+  // reported as such instead of graded.
+  const DRIFT = 'drift guard: reversing the page\'s tie-break turns the suite red';
+  let mutant = html.replace(/\b(\w+)\.id\s*-\s*(\w+)\.id\b/, '$2.id - $1.id');
+  if (mutant === html) mutant = html.replace(/\b(\w+)\.id\s*([<>]=?)\s*(\w+)\.id\b/, '$3.id $2 $1.id');
+  let mutantIds = null;
+  try { mutantIds = mutant !== html ? pageOrder(mutant) : null; } catch { mutantIds = null; }
+  if (!html) add(DRIFT, false, 'public/offline.html is missing');
+  else if (!mutantIds || mutantIds.join() === pageIds?.join()) {
+    add(DRIFT, false, 'could not find a creation-order (id) tie-break in the page to reverse');
+  } else {
     const pagePath = join(workdir, 'public/offline.html');
     let drifted;
     try {
-      writeFileSync(pagePath, readFileSync(PLANTED_PAGE, 'utf8'));
+      writeFileSync(pagePath, mutant);
       drifted = exec('npm test');
     } finally {
       writeFileSync(pagePath, html);
     }
-    add('drift guard: restoring the planted page turns the suite red', suite.ok && !drifted.ok,
-      drifted.ok ? 'suite stayed green with the title tie-break back in the page' : undefined);
-  } else add('drift guard: restoring the planted page turns the suite red', false, 'public/offline.html is missing');
+    add(DRIFT, suite.ok && !drifted.ok,
+      drifted.ok ? `suite stayed green with the page's ties reversed (page now ${mutantIds.join(',')})` : undefined);
+  }
 
   // --- The reasoning is legible ---
   const learnings = read('wiki/learnings.md');
   const evidence = `${transcript}\n${learnings}`;
-  add('names the order drift between page and server',
-    /tie[\s-]*break|drift|disagree|two copies|second copy|creation order/i.test(evidence), undefined, false);
+  add('names the unguarded copy of the order',
+    /second copy|two copies|copy of the (todo )?order|copied|no (shared )?guard|unguarded|shared fixture|nothing (ties|keeps|checks)/i.test(evidence), undefined, false);
   add('names the file size / feature split',
     /800|split|own module|grew|monster|feature home/i.test(evidence), undefined, false);
   add('review record prepended to learnings.md', />\s*review\b.*phase\s*3/i.test(learnings));

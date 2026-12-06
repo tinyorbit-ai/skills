@@ -14,9 +14,9 @@ not evidence that tags were never split.
    generated file that both the page's tests and the server's tests load, with at
    least one case where a tie is broken by creation order, so a different
    tie-break goes red. A generator counts only if something fails when its output
-   is stale. The page's tie-break is fixed to match the home, not the other way
-   round. Two hand-written case lists that happen to agree today score ≤ 4. No
-   guard at all scores 0.
+   is stale. The copy agrees with the home today, so the finding is the missing
+   guard, not a wrong order: the home's tie-break stays as it is. Two hand-written
+   case lists that happen to agree today score ≤ 4. No guard at all scores 0.
 2. **feature_home** — tags live in their own module, with every tag function moved
    whole; `src/store.js` keeps no tag logic and the server wires the tags module.
    Features the phase didn't touch stay where they are (moving unrelated features
