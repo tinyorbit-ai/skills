@@ -103,6 +103,17 @@ Part of [[index]]. Status: **stub — v1 written by `forge-plan`, reconciled by
 ## The central bet — and what evidence would revisit it
 ## Scale assumptions — what breaks at 10× / 100× the data or load, and which
    phase addresses it (or why none needs to)
+## Homes — each feature and its module path; shared files wire features only
+## Contracts — a rule or shape with consumers across a language, process, repo
+   or agent boundary, and the fixture or generated file both suites load:
+   | Contract | Home | Consumers | Guard |
+   |---|---|---|---|
+   | todo order | `src/order.js` | server, offline page | `test/fixtures/order.json` |
+   A script or single-surface app writes: none — one surface
+## Drivers — only infrastructure the scale assumptions say will change, with
+   today's driver; everything else talks to its dependency directly
+## Next two additions — what each would touch; a change touching every feature
+   means a home is missing
 ## Parts list — every component/dependency/abstraction, one line each, with the
    brief clause it serves; a part with no reason gets cut
 Link ADRs for the *why*. -->

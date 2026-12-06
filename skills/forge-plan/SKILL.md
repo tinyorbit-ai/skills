@@ -47,12 +47,19 @@ Decision Brief and lock the choice as ADR 0001.
 
 Sketch the chosen approach: components, data flow, storage, external dependencies,
 the key modules and their boundaries. Render it as a small ASCII or mermaid diagram.
-Write it into `wiki/architecture.md` (replace its stub) with all four sections the
+Write it into `wiki/architecture.md` (replace its stub) with every section the
 template names: **components & boundaries** (each boundary with the one-line *why
 it's drawn there* — what change it isolates: the maintainability case), **data
 flow**, **the central bet** (and what evidence would revisit it), and **scale
 assumptions** — what breaks at 10× / 100× the data or load, and which phase
 addresses it (or why none needs to). Short is still the bar; a stub is not.
+
+Then the homes (`forge-principles` rule 14; questions per shape in
+`../forge-principles/references/architecture.md`): **Homes** — each feature and its
+module path. **Contracts** — a table, contract | home | consumers | guard, with the
+home and guard as backticked paths; a script or single-surface app writes `none — one
+surface`. **Drivers** — only infrastructure the scale assumptions name, with today's
+driver. **Next two additions** — what each would touch.
 
 Then write the **parts list** into `architecture.md` too: every component,
 dependency, and abstraction on one line with the reason it's load-bearing — the
