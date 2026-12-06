@@ -64,7 +64,8 @@ touched subsystem). Risk promotes; escalation goes up only. The bar never moves.
    tests and oversized fixtures are fixed by **deletion**. For every path the diff
    touched, remove what it made dead (old branch, orphaned helper, callerless shim,
    test whose behavior is gone) (`../forge-principles/references/simplicity.md`). A
-   smaller diff that still passes the gate is a fix, not a suggestion.
+   smaller diff that still passes the gate is a fix, not a suggestion. Then the
+   homes checks (rule 14) in `references/review-standards.md`.
 6. **Runtime verification.** Actually run it: execute the phase's verifiable gate
    and show it green, then exercise the phase **goal** like a real user (UI: drive
    the flow incl. loading/empty/error states; CLI/lib: real + adversarial inputs;

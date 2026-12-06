@@ -116,6 +116,29 @@ there. Prefer fixing the type over suppressing the error — always.
 The checklist is in `SKILL.md` pass 5; the standard is
 `../forge-principles/references/simplicity.md`.
 
+**Homes** (`forge-principles` rule 14, `../forge-principles/references/architecture.md`).
+Objective and auto-fixed, in the same pass:
+
+- **A second copy of a rule or data shape with no shared guard.** The diff restates
+  a rule that has a home: a page script re-sorting what the server sorts, a bot
+  re-listing a schema's fields, a test faking another app's table by hand. If the
+  copy can import the home, delete the copy. If it can't (another language,
+  process, repo, or a static page), add one fixture or generated file that both
+  test suites load, so drift goes red, and fix the copy to match the home.
+  Severity: high when the copies already disagree.
+- **An entry point that rebuilds wiring or bypasses an adapter table.** A new route,
+  command, MCP tool or worker that constructs its own services, or calls a provider
+  directly where an adapter table exists. Fix: use the app built once, call through
+  the table.
+- **A file over ~800 lines that the phase grew.** Fix: split the touched feature
+  into its own module in this phase; untouched features stay. Moving code is not a
+  new part, so economy does not argue against it. Shared files (server, db, main)
+  keep only the wiring.
+
+Not findings: a one-caller helper kept inline next to its caller, and duplicated
+presentation (markup, copy, styling). Extracting either is the premature
+abstraction pass 5 removes.
+
 ## 6. Runtime verification
 
 Static review is not enough — run the thing.
