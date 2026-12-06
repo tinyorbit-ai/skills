@@ -130,7 +130,20 @@ Phases should sequence so each leaves the project in a working state.
 Vertical slices, not horizontal layers. Architecture decisions in the ADRs
 must hold across phases — flag any phase that quietly diverges.
 
-When phases carry `**Owns:**` or `**Reads:**` lines, run
+Then the homes questions (`../forge-principles/references/architecture.md`). Each
+gap is an objective finding, fixed in `architecture.md` or the phase:
+
+- What does each feature do without its surface, and where is that home? A phase
+  that puts feature logic in a shared file (server, db, main) gets its own module.
+- Which rule or shape has consumers across a language, process, repo or agent
+  boundary? Each one is a Contracts row with a guard both suites load.
+- Does every entry point use the app built once, and every call go through the
+  adapter table where one exists?
+- Is every driver earned by a scale assumption? Cut the rest.
+- Would the next two additions each touch one home, or every file?
+
+When phases carry `**Owns:**` or `**Reads:**` lines, or `architecture.md` has a
+Contracts table, run
 `node <forge-harden>/scripts/plan-check.mjs <plan.md>` from the repo root. Each line it
 prints is a high-severity finding, and the plan fails hardening until it prints `ok`:
 
@@ -138,7 +151,10 @@ prints is a high-severity finding, and the plan fails hardening until it prints 
   earlier phase marked `(new)` — find the real path in the repo, or mark it `(new)`
   when the phase creates it;
 - a read that no earlier or same phase writes — add the phase that writes it, move
-  the writer earlier, or mark the item `(outside)` and name the source in Work.
+  the writer earlier, or mark the item `(outside)` and name the source in Work;
+- a contract with two or more consumers and no guard, or a guard that does not
+  exist and no phase owns as `(new)` — the phase that adds the second consumer owns
+  the guard and runs it in its gate (`../forge-plan/references/phase-contract.md`).
 
 Two phases that own the same path should be in order (the later one depends on the
 earlier), never marked parallel.

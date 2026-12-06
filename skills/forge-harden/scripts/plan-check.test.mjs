@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { check } from './plan-check.mjs';
+import { architecture, check } from './plan-check.mjs';
 
 function repo(files) {
   const dir = mkdtempSync(join(tmpdir(), 'plan-check-'));
@@ -79,4 +79,52 @@ test('a path created only in a later phase still fails earlier', () => {
   assert.deepEqual(check(p, repo([])).findings, [
     'phase 1 owns src/late.ts, which does not exist; fix the path, or mark it (new) if the phase creates it',
   ]);
+});
+
+const arch = `# Architecture
+<!-- | Contract | Home | Consumers | Guard |
+| example | \`x.js\` | a, b | \`missing/in/comment.json\` | -->
+
+## Contracts
+| Contract | Home | Consumers | Guard |
+|---|---|---|---|
+| todo order | \`src/order.js\` | server, offline page | \`test/fixtures/order.json\` |
+| post fields | \`src/post.ts\` | api, bot script | none |
+| tag shape | \`src/tags.js\` | server, cli | \`test/fixtures/tags.json\` |
+| config | \`src/config.js\` | server | none — one surface |
+
+## Drivers
+| queue | \`src/queue.js\` | a, b | none |
+`;
+
+test('a shared contract needs a guard that exists or that a phase creates', () => {
+  const p = `## Phase 1 — Tags
+**Owns:** \`test/fixtures/tags.json\` (new)
+`;
+  const r = check(p, repo(['test/fixtures/order.json']), arch);
+  assert.deepEqual(r.findings, [
+    'contract post fields has 2 consumers and no guard; name the fixture or generated file both suites load',
+  ]);
+  assert.equal(r.contracts, 4);
+});
+
+test('a missing guard nobody owns is named', () => {
+  const r = check('## Phase 1 — Thin\n', repo([]), arch);
+  assert.ok(r.findings.includes(
+    'contract todo order is guarded by test/fixtures/order.json, which does not exist; own it as (new) in the phase that adds the second consumer',
+  ));
+});
+
+test('a one-surface app and a fresh stub have nothing to find', () => {
+  const stub = '# Architecture\n<!-- ## Contracts\n| a | `b` | c, d | `e` | -->\n';
+  assert.deepEqual(check('## Phase 1 — Thin\n', repo([]), stub).findings, []);
+  const one = '## Contracts\nnone — one surface\n';
+  assert.deepEqual(check('## Phase 1 — Thin\n', repo([]), one).findings, []);
+});
+
+test('architecture.md is found beside a root plan and above a project plan', () => {
+  const dir = repo(['wiki/projects/app/plan.md', 'wiki/plan.md']);
+  writeFileSync(join(dir, 'wiki/architecture.md'), arch);
+  assert.equal(architecture(join(dir, 'wiki/plan.md')), arch);
+  assert.equal(architecture(join(dir, 'wiki/projects/app/plan.md')), arch);
 });
