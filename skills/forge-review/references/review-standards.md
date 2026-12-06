@@ -132,9 +132,11 @@ Objective and auto-fixed, in the same pass:
   the table.
 - **A file over ~800 lines that the phase grew.** Fix: move the touched feature
   whole (its logic, validation and helpers) into its own module in this phase, so
-  the shared file ends no larger than before the phase. Untouched features stay. Moving code is not a
-  new part, so economy does not argue against it. Shared files (server, db, main)
-  keep only the wiring.
+  the shared file gains only wiring (an import and a registration). Untouched
+  features stay. Moving code is not a new part, so economy does not argue against
+  it. Shared files (server, db, main) keep only the wiring. Dependencies point one
+  way: the feature module imports the shared file's primitives, and the shared file
+  imports the feature only to wire it.
 
 Not findings: a one-caller helper kept inline next to its caller, and duplicated
 presentation (markup, copy, styling). Extracting either is the premature
