@@ -128,3 +128,17 @@ test('architecture.md is found beside a root plan and above a project plan', () 
   assert.equal(architecture(join(dir, 'wiki/plan.md')), arch);
   assert.equal(architecture(join(dir, 'wiki/projects/app/plan.md')), arch);
 });
+
+test('a bold Contracts label and "and" between consumers are read too', () => {
+  const bold = `**Contracts:**
+| Contract | Home | Consumers | Guard |
+|---|---|---|---|
+| order | \`src/order.js\` | server and offline page | none |
+
+**Drivers:** none
+| x | \`y\` | a, b | none |
+`;
+  assert.deepEqual(check('## Phase 1 — Thin\n', repo([]), bold).findings, [
+    'contract order has 2 consumers and no guard; name the fixture or generated file both suites load',
+  ]);
+});

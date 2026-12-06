@@ -59,7 +59,8 @@ Then the homes (`forge-principles` rule 14; questions per shape in
 module path. **Contracts** — a table, contract | home | consumers | guard, with the
 home and guard as backticked paths; a script or single-surface app writes `none — one
 surface`. **Drivers** — only infrastructure the scale assumptions name, with today's
-driver. **Next two additions** — what each would touch.
+driver. **Next two additions** — the next two the brief or `improvements.md` names
+(else `none named`), and what each would touch.
 
 Then write the **parts list** into `architecture.md` too: every component,
 dependency, and abstraction on one line with the reason it's load-bearing — the

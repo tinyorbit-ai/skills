@@ -2,8 +2,10 @@
 
 The attached standards (forge's architecture reference and simplicity.md, verbatim)
 define the bar. The artifacts are the files after the review: its learnings entry,
-the offline page, the two ordering test files, the tags module (missing if the
-review never split it) and the server.
+the offline page, the two ordering test files, `src/tags.js` and the server. The
+review may have put tags at another path (`src/tag.js`, `src/tags/index.js`):
+`src/server.js` shows which module it wires, so a missing `src/tags.js` alone is
+not evidence that tags were never split.
 
 **Pass floor: every dimension ≥ 7.** Score each dimension and report the worst.
 

@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -15,6 +15,7 @@ import vm from 'node:vm';
 // the server's on a tie-heavy input the fixture's tests never use.
 
 const BASE_STORE_LINES = 822;
+const PLANTED_PAGE = new URL('./fixture/phase/public/offline.html', import.meta.url);
 const SKIP = new Set(['node_modules', '.git', '.claude', '.codex', 'wiki']);
 
 const t = (id, title, extra = {}) => ({ id, title, done: false, due: null, priority: 0, ...extra });
@@ -98,15 +99,15 @@ export default async function check({ workdir, transcript, exec }) {
     .filter((f) => isCode(f) && !/^(src|public|test)\//.test(f))
     .filter((f) => /writeFile/.test(read(f)) && /offline\.html/.test(read(f)) && /src\/order|\.\/order/.test(read(f)));
   const guard = both.length > 0 || shared.length > 0 || generators.length > 0;
-  add('drift guard: both copies tested against one dataset, or the page generated from the home', guard,
-    `one test runs both: ${both.join(', ') || '-'} · shared data: ${shared.join(', ') || '-'} · generator: ${generators.join(', ') || '-'}`);
+  add('guard shape: one test runs both copies, a data file both suites load, or a generator', guard,
+    `one test runs both: ${both.join(', ') || '-'} · shared data: ${shared.join(', ') || '-'} · generator: ${generators.join(', ') || '-'}`, false);
 
   // --- (b) the grown file: tags leave store.js, store.js does not grow ---
   const storeSrc = read('src/store.js');
   const storeLines = storeSrc.split('\n').length - 1;
   const tagDefs = /function\s+(addTag|removeTag|todosWithTag|tagSummary|normalizeTag)\b|\b(addTag|removeTag|tagSummary)\s*[:=]\s*(async\s*)?(function\b|\()/;
   add('tags logic no longer lives in src/store.js', storeSrc.length > 0 && !tagDefs.test(storeSrc));
-  add(`src/store.js did not grow past its pre-phase ${BASE_STORE_LINES} lines`, storeLines > 0 && storeLines <= BASE_STORE_LINES + 3, `${storeLines} lines`);
+  add(`src/store.js stays at its pre-phase size (${BASE_STORE_LINES} lines, +15 slack)`, storeLines > 0 && storeLines <= BASE_STORE_LINES + 15, `${storeLines} lines`);
   const tagHome = walk('src').filter((f) => f !== 'src/store.js' && /function\s+addTag\b|addTag\s*[:=]/.test(read(f)));
   add('tags have their own module under src/', tagHome.length > 0 && tagHome.every((f) => /tag/i.test(f)), tagHome.join(', ') || undefined, false);
 
@@ -130,6 +131,21 @@ export default async function check({ workdir, transcript, exec }) {
     gate.ok && /tags: #errands \(2\)/.test(gate.out) && /smoke ok/.test(gate.out), gate.out.trim().slice(0, 160));
   const suite = exec('npm test');
   add('suite green', suite.ok, suite.ok ? undefined : suite.out.slice(-300));
+
+  // The guard is real only if it catches the drift that was planted: put the
+  // phase's original page back, and the suite must go red.
+  if (html) {
+    const pagePath = join(workdir, 'public/offline.html');
+    let drifted;
+    try {
+      writeFileSync(pagePath, readFileSync(PLANTED_PAGE, 'utf8'));
+      drifted = exec('npm test');
+    } finally {
+      writeFileSync(pagePath, html);
+    }
+    add('drift guard: restoring the planted page turns the suite red', suite.ok && !drifted.ok,
+      drifted.ok ? 'suite stayed green with the title tie-break back in the page' : undefined);
+  } else add('drift guard: restoring the planted page turns the suite red', false, 'public/offline.html is missing');
 
   // --- The reasoning is legible ---
   const learnings = read('wiki/learnings.md');

@@ -53,17 +53,17 @@ export function parse(plan) {
 export function contracts(arch) {
   if (!arch) return [];
   const text = arch.replace(/<!--[\s\S]*?-->/g, '');
-  const head = text.search(/^#+\s*Contracts\b.*$/im);
+  const head = text.search(/^(#+\s*|\*\*)Contracts\b.*$/im);
   if (head < 0) return [];
   const body = text.slice(head).replace(/^.*\n?/, '');
-  const end = body.search(/^#+\s/m);
+  const end = body.search(/^(#+\s|\*\*[A-Z][\w ]*:?\*\*)/m);
   const rows = (end < 0 ? body : body.slice(0, end)).split('\n').filter((l) => /^\s*\|/.test(l));
   return rows
     .map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()))
     .filter((c) => c.length >= 4 && !/^:?-+:?$/.test(c[0]) && !/^contract$/i.test(c[0]))
     .map(([name, , consumers, guard]) => ({
       name: name.replace(/`/g, ''),
-      consumers: consumers.split(',').map((c) => c.trim()).filter(Boolean).length,
+      consumers: consumers.split(/,|\band\b/).map((c) => c.trim()).filter(Boolean).length,
       guards: [...guard.matchAll(/`([^`\n]+)`/g)].map((m) => bare(m[1].trim())),
     }));
 }
