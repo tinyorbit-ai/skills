@@ -130,8 +130,9 @@ Objective and auto-fixed, in the same pass:
   command, MCP tool or worker that constructs its own services, or calls a provider
   directly where an adapter table exists. Fix: use the app built once, call through
   the table.
-- **A file over ~800 lines that the phase grew.** Fix: split the touched feature
-  into its own module in this phase; untouched features stay. Moving code is not a
+- **A file over ~800 lines that the phase grew.** Fix: move the touched feature
+  whole (its logic, validation and helpers) into its own module in this phase, so
+  the shared file ends no larger than before the phase. Untouched features stay. Moving code is not a
   new part, so economy does not argue against it. Shared files (server, db, main)
   keep only the wiring.
 
