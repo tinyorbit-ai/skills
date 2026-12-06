@@ -144,6 +144,24 @@ When two reviewers disagree, carry both verbatim with your read. Examples:
 A finding is a claim, not an order. The refutation names the rule the fix would break;
 anything else is fixed.
 
+### 14. Homes
+
+**Give every rule, data shape and piece of wiring one home, and every feature its own; a copy that can't call its home shares a test file that fails on drift.**
+Surfaces (web, CLI, MCP, native, agent, worker, script) call the home. They don't hold the rule.
+
+- A copy across a language, process or repo boundary shares a fixture or generated file
+  that both test suites load. Two plans agreeing in prose are two copies.
+- Build the app once and every entry point uses it. Nothing goes around an adapter table.
+- Organise by feature, not layer. Shared files (server, db, main) wire features and hold
+  no feature logic. One home is not one file.
+- A file over ~800 lines that a change grows gets the touched feature split out. Moving
+  code is not adding parts.
+- Swappable drivers only for infrastructure the scale assumptions say will change.
+  Everything else talks to it directly.
+- With a framework, follow its conventions instead of layering your own on top.
+
+Per-shape questions and the lessons behind this rule: `references/architecture.md`.
+
 ## When rules collide
 
 Economy is the rule most often used against another one, usually wrongly. Ambition

@@ -12,9 +12,9 @@ test('same input gives the same card', () => {
   assert.equal(buildCard(skill), buildCard(skill));
 });
 
-test('card stays around 170 words', () => {
+test('card stays around 230 words', () => {
   const words = cardWords(buildCard(skill));
-  assert.ok(words >= 140 && words <= 200, `card is ${words} words`);
+  assert.ok(words >= 170 && words <= 250, `card is ${words} words`);
 });
 
 test('every rule has a one-sentence lead', () => {

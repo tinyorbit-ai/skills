@@ -87,6 +87,11 @@ wrongly. The resolutions, in order of how often they come up:
 - **vs. security.** Never. A control at a trust boundary is outcome by definition;
   "fewer parts" never justifies dropping validation, authz, or a secret's handling.
   Economy applies to *how* the control is built, never to whether it exists.
+- **vs. homes** (rule 14). A consumer in another language, process, repo or agent
+  counts as a second caller. A consumer that exists, or that the brief names, decides
+  where a rule lives; a guessed one counts for nothing. Splitting a file by feature
+  is not a new part. Duplicate presentation freely, never meaning. Shared UI code
+  still waits for a third consumer.
 
 ## Anti-patterns to catch
 
