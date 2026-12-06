@@ -385,3 +385,19 @@ no network.
   release-closure items" on main too (0/2 on 2026-11-27). A run can also pick up the
   globally installed skills instead of the branch's. So tiny is re-run after the
   install; until then it is not confirmed on this branch.
+- **2026-12-06** · tier 2, forge-principles rule 14 "Homes" (branch
+  feat/forge-architecture) · claude-opus-5-5. BEFORE = origin/main `2dac46a`.
+  Earlier the same day, before `7854ab0` (the Homes wording fix):
+  `forge-plan-structural` 3/3 → 3/3, medians 7·9·9·9 both;
+  `forge-planning-disciplines-tiny` 3/3 → 3/3; `forge-review-planted-bugs` 3/3 → 3/3;
+  `forge-plan-judge-calibration` 3/3 → 3/3. `forge-review-homes` (first version):
+  AFTER 3/3 deterministic, judge medians 8.5·8·7; BEFORE 0/2, but only on the tags
+  and size checks. Its drift checks passed on BEFORE because the planted copy
+  already disagreed with the server, so the case was reworked (`8a608c2`) to plant
+  a copy that agrees with no guard. **Re-measurement blocked:** after `8a608c2` every
+  agent hit the 5-hour usage limit (429 `usage_limit_reached`). Valid so far:
+  `forge-review-economy` AFTER 2 graded runs (1 errored), each failing only
+  "streaming parser still covered by a test", the same single check BEFORE failed
+  3/3, so no regression. `forge-review-homes` (reworked), `forge-plan-tripwired-simple`
+  and `-comprehensive` are INCONCLUSIVE on both sides (all runs errored) and still
+  need running.
