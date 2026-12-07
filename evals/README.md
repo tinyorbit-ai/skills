@@ -407,3 +407,21 @@ no network.
   3/3, so no regression. `forge-review-homes` (reworked), `forge-plan-tripwired-simple`
   and `-comprehensive` are INCONCLUSIVE on both sides (all runs errored) and still
   need running.
+- **2026-12-07** · tier 2, rule 14 "Homes" re-measured with **Codex** (`--agent codex`,
+  judge also Codex, default model gpt-6.2-astra, `--runs 3 --no-cache`). **Codex runs:
+  not comparable to the Claude numbers above.** BEFORE = `2dac46a` with the new runner
+  and the reworked homes case copied in; AFTER = skills at `72d625f`. 0 errored runs.
+  `forge-review-homes`: BEFORE 0/3 (tags and store.js size fail every run), judge
+  medians drift_guard 6 · feature_home 0 · restraint 8; AFTER 1/3 deterministic, judge
+  8 · 5 · 8, so FAIL on feature_home. The drift-guard check does not separate the two:
+  1/3 pass on each side. Its other runs fail with "could not find a creation-order (id)
+  tie-break in the page to reverse", beside "document is not defined" /
+  "addEventListener is not defined" on the agree check. Codex wrote page scripts that
+  touch the DOM at load. `forge-review-economy` AFTER: 0/3, only "streaming parser still
+  covered by a test", the same check Claude BEFORE failed. `forge-plan-tripwired-simple`:
+  0/3 → 0/3, medians 4·9·5·10 both (behavior_traceability, gates_prove_goals below 7).
+  `-comprehensive`: 0/3 → 0/3, medians 4·8·6·9 → 4·7·6·9, 1 tripwire miss per side. The
+  Codex judge scores behavior_traceability 4 in all 12 plan runs because ADR text is
+  not in `judgeFiles`. `forge-plan-structural`: 3/3 → 3/3, medians 8·9·10·10 both.
+  Codex agents read the global `~/.agents/skills/forge-dx` and `forge-polish` SKILL.md
+  (not under test) on both sides. No run read a global forge-principles file.
