@@ -2,7 +2,7 @@
 
 Load when the PR changes jobs, retries, idempotency, workflows, usage counting, or anything that must happen exactly once.
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **Retry counters need a terminal policy.** Signal: attempt counts, bounded sweeps,
   leases, or deterministic external refusal. Proof: enforce a ceiling or name an

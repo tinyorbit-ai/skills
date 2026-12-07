@@ -2,7 +2,7 @@
 
 Load when the PR changes charges, refunds, payouts, splits, fees, tax, currency or rounding, billing or credits, payment providers, checkout payment gates, or code that reads paid or refunded state.
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **Rounded parts must conserve the total at the provider's rounding level.** Signal:
   totals, splits, fees or refunds rounded independently; a currency with a larger charge

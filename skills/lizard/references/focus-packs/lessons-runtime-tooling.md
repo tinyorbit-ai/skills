@@ -2,7 +2,7 @@
 
 Load when the PR changes hot paths, queries over growing data, dependency or runtime versions, build/bundling/CI config, scripts, or tooling.
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **A late limit does not bound upstream work.** Signal: growing production reads,
   polling, aggregation, per-row external calls, or helpers that re-read an object their

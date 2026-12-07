@@ -18,7 +18,7 @@ Reference basis: OWASP ASVS and authorization cheat-sheet guidance.
 
 ## Field lessons
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **A capability token must be bound to the exact resource it was issued for.** Signal:
   a share token, link or invitation code is validated, then caller input picks the type,

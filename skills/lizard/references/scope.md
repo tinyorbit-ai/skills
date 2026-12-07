@@ -39,9 +39,11 @@ it gets a severity:
 
 - **producer**: the real thing that creates the state the failure needs. That can be a
   writer, a caller, a user action, a job, a provider response or a migration, cited
-  file:line. A missing guard is not a producer. "Nothing rejects X" proves nothing
-  until you show what writes X. Follow the value back to every source. If each one
-  already normalises or refuses it, the state can't happen and there is no finding.
+  file:line. Outside input is a producer too: a request, webhook, import or attacker
+  can send anything its boundary accepts. A missing guard is not a producer. "Nothing
+  rejects X" proves nothing until you show what writes X. Follow the value back to
+  every source, from the outer boundary through every normaliser. If each path already
+  normalises or refuses it, the state can't happen and there is no finding.
 - **odds**: `ordinary` when normal use reaches it. `rare` when it needs a conjunction,
   such as a narrow timing window, two independent failures, a crash between two
   writes, or an unusual mix of settings.
@@ -54,14 +56,17 @@ Then:
   question instead.
 - **A state that should never exist** gets fixed where it is written, if at all. Never
   ask every reader to tolerate it.
-- **Rare** blocks only when the harm is severe and hard to undo: money moved wrongly,
-  a security or tenant breach, or data lost or corrupted. Other rare failures are a
-  minor, inline, named as a known limitation. Examples: a missing hint, a duplicate
-  email, an error a retry clears, a path that refuses safely.
-- **A fix that costs more than the failure is not a fix.** That covers asking for back
-  what the PR removed, such as the slow query or the outage it fixes. It also covers
-  machinery bigger than the risk, such as a lock, lease, fence, journal or new table
-  for a rare low-impact race. Either way the finding becomes a non-blocking note.
+- **Rare** blocks only when the harm is severe and hard to undo: money charged, paid
+  or refunded wrongly beyond rounding, a security or tenant breach, or saved data lost
+  or corrupted. Other rare failures are a minor, inline, named as a known limitation.
+  Examples: a missing hint, a duplicate email, an error a retry clears, a path that
+  refuses safely, a one-off amount reconciliation already catches.
+- **For a rare or minor failure, a fix that costs more than the failure is not a
+  fix.** That covers asking for back what the PR removed, such as the slow query or
+  the outage it fixes. It also covers machinery bigger than the risk, such as a lock,
+  lease, fence, journal or new table. Either way the finding becomes a non-blocking
+  note. An ordinary severe failure still blocks; the scope brake below handles a
+  fix that grows the project.
 
 The reachability grid and the closure sweep produce candidates. Each one still passes
 this test. An enumerated cell is a candidate, not a finding.

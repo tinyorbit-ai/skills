@@ -2,7 +2,7 @@
 
 Load when the PR changes persisted state, schemas or parsers at a boundary, caches, hydration, serialization, ids, filters, defaults, backfills, or shared constants.
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **Degraded data must not enter the success cache.** Signal: optional reads fall back
   to empty/null and flow into a normal result builder. Proof: track completeness
