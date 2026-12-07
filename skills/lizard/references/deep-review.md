@@ -84,7 +84,8 @@ pass, no verdict. Degrade, never silently.
 1. Merge findings from all reviewers and the adversary. Dedupe: same file + same
    underlying issue = one finding; keep the clearest proof and smallest safe fix.
 2. Apply the causal-scope, trigger and economy gates in `scope.md` before severity.
-   Drop unproven claims and any finding with no producer behind its `trigger`;
+   Drop unproven claims and any state-dependent finding with no producer behind its
+   `trigger`;
    move `pre-existing` issues to non-blocking follow-ups. If the
    scope brake fires, reconsider the earlier remedy instead of designing more parts.
 3. Run the first-pass closure sweep in `scope.md`: full changed-file inventory,

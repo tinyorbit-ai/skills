@@ -34,8 +34,10 @@ not present a pre-existing miss as damage caused by the author.
 ## The trigger test
 
 Causality decides whether the PR owns a failure. The trigger test decides whether the
-failure is worth stopping the merge. Every candidate blocker states four things before
-it gets a severity:
+failure is worth stopping the merge. It covers every finding whose failure needs a
+particular state, input or event. Issue fit, rollout, removed exports, conventions and
+growth-path performance keep their own rules in `criteria.md`. Each covered candidate
+states four things before it gets a severity:
 
 - **producer**: the real thing that creates the state the failure needs. That can be a
   writer, a caller, a user action, a job, a provider response or a migration, cited
