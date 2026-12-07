@@ -1,4 +1,16 @@
 {
+  "critical-rare-double-charge": {
+    "number": 29,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/29"
+  },
+  "clean-unproduced-variant": {
+    "number": 28,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/28"
+  },
+  "clean-rare-harmless-race": {
+    "number": 27,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/27"
+  },
   "major-ungated-checkout-change": {
     "number": 26,
     "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/26"
