@@ -139,6 +139,7 @@ const APIERR = (out) =>
 // stdin also sidesteps the argv size limit on long judge prompts.
 function run(cmd, args, input, opts) {
   const p = execFileAsync(cmd, args, { encoding: 'utf8', ...opts });
+  p.child.stdin.on('error', () => {}); // a child that exits early must not crash the runner (EPIPE)
   p.child.stdin.end(input ?? '');
   return p;
 }
