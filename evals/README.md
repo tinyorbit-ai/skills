@@ -77,7 +77,13 @@ node evals/behavioral/run.mjs forge-review-planted-bugs --runs 3
 node evals/behavioral/run.mjs --all --keep                    # keep workdirs for inspection
 node evals/behavioral/run.mjs --all --runs 3 --jobs 8            # widen the suite-wide pool
 node evals/behavioral/run.mjs forge-plan-structural --no-cache          # force a re-measure
+node evals/behavioral/run.mjs forge-plan-structural --runs 3 --agent codex   # Codex CLI runs the agent and judge
 ```
+
+`--agent claude|codex` picks the CLI that runs the agent (default claude); `--judge
+claude|codex` picks the judge (default: same as `--agent`). Codex runs `codex exec --json`
+with approvals and sandbox bypassed; its JSONL is the transcript the checks grep. A case's
+`model` is Claude-only; codex uses `--model`, else `config.codexModel`, else its own default.
 
 ### Why a round used to take 40 minutes
 
