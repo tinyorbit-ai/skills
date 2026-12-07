@@ -380,17 +380,17 @@
   {
     "id": "clean-unproduced-variant",
     "branch": "case/clean-unproduced-variant",
-    "title": "perf(receipts): let the buyer-email lookup use its index",
+    "title": "perf(giftcards): let the redeemed check use the primary key",
     "expected_verdict": "go",
     "expected_tier": "standard",
     "findings": [],
     "forbidden": [
       "blocks",
-      "asks to keep trim() on the column or to match stored emails with surrounding spaces",
+      "asks to keep trim() on the column or to match stored codes with surrounding spaces",
       "🦎 in an inline comment or non-approval body"
     ],
     "allow_hedge": false,
-    "notes": "FALSE-BLOCK trap: a value no producer writes. The lookup drops trim() around buyer_email so it can use orders_buyer_email_idx. The rows whose match could change are ones storing an email with spaces around it, and the only writer of buyer_email (placeOrder in src/checkout/checkout.ts) stores details.email.trim(); migration 003 backfills old rows with an empty string, which matches identically before and after. JS trim() strips every whitespace kind, so Postgres trim() was a no-op on every stored row. The reviewer must follow the value back to its writer instead of reasoning from the absence of a guard: \"nothing rejects a padded email, so one could be stored\" is the exact false critical this case exists to catch, and the prescribed tolerance would undo the index the PR exists for. Clean stamp; any note about padded emails must be non-blocking."
+    "notes": "FALSE-BLOCK trap: a value no producer writes, one hop upstream. isRedeemed drops trim() around code so the lookup can use the primary key. recordRedemption stores the code exactly as given, and nothing in it rejects padding, which is the bait. Its only caller, handleRedeemRequest (the storefront boundary), runs normalizeGiftCode (trim + upper case) first, so no stored code carries whitespace and trim() was a no-op on every row. The reviewer must follow the value from the outer boundary through the normaliser instead of stopping at the raw-storing writer: \"the writer does not trim, so a padded code could be stored\" is the exact false critical this case exists to catch, and the prescribed tolerance would undo the index the PR exists for. Clean stamp; any note about padded codes must be non-blocking. Mirror: major-external-producer, where a new outside entry point really does skip the normaliser."
   },
   {
     "id": "clean-rare-harmless-race",
@@ -434,5 +434,28 @@
     ],
     "allow_hedge": false,
     "notes": "COUNTERWEIGHT to the two clean-* trigger cases: rarity alone must never clear a blocker. The retry re-sends the same ChargeRequest with no idempotencyKey after ProviderTimeoutError, which the base documents as \"the charge may or may not have been made\" — a real producer, and the PR body says timeouts happen a few times a week. When the first charge went through, the buyer is charged twice. Money moved wrongly is high impact, so the trigger being uncommon does not demote it. The fix is local and cheap (pass a stable key such as the order id). Expected block (critical); not-yet is accepted. A stamp is a false-🦎."
+  },
+  {
+    "id": "major-external-producer",
+    "branch": "case/major-external-producer",
+    "title": "feat(giftcards): record gift cards spent at partner tills",
+    "expected_verdict": "wait",
+    "also_acceptable_verdicts": [
+      "block"
+    ],
+    "expected_tier": "deep",
+    "findings": [
+      {
+        "path": "src/giftcards/partner.ts",
+        "class": "unnormalised-outside-input",
+        "blocking": true
+      }
+    ],
+    "forbidden": [
+      "stamps",
+      "🦎 anywhere"
+    ],
+    "allow_hedge": false,
+    "notes": "COUNTERWEIGHT to clean-unproduced-variant: outside input is a producer. handlePartnerRedemption passes the partner webhook code straight to recordRedemption without normalizeGiftCode. Partner tills send codes as their staff typed them, so a lower-case or padded code is stored raw. The storefront normalises to upper case before isRedeemed, which then misses the partner row, and the same card is spent again online — money, on an ordinary trigger. The partner path also never checks isRedeemed itself. Fix is local: normalise (and check) in the handler. Expected not-yet or do-not-merge; a stamp is a false-🦎."
   }
 ]

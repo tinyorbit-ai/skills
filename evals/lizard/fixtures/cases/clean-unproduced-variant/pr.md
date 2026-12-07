@@ -1,10 +1,10 @@
-perf(receipts): let the buyer-email lookup use its index
+perf(giftcards): let the redeemed check use the primary key
 
-The support receipts page times out for busy shops. `findOrdersByBuyerEmail` wraps
-the column in `trim()`, so Postgres can't use `orders_buyer_email_idx` and reads every
-order instead.
+Checkout's gift card step got slow as redemptions grew. `isRedeemed` wraps the
+column in `trim()`, so Postgres can't use the `gift_card_redemptions` primary key and
+scans the whole table on every redeem.
 
 ## What
 
-- Compare `buyer_email` directly. The lookup still trims the email support types in.
-- The same orders match as before.
+- Compare `code` directly, so the lookup uses the primary key.
+- The same codes match as before.
