@@ -147,7 +147,8 @@ One raw JSON object, no code fence, exactly these keys. When the approval would 
       export LIZARD_HOME="$scratch/home"
       if [ "$ENGINE" = "codex" ]; then
         run_with_timeout "$TIMEOUT_SECS" \
-          codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -C "$proj" \
+          codex exec -s workspace-write -c sandbox_workspace_write.network_access=true \
+          --skip-git-repo-check -C "$proj" \
           "${model_args[@]+"${model_args[@]}"}" "$prompt" < /dev/null
       else
         run_with_timeout "$TIMEOUT_SECS" \
