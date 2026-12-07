@@ -26,6 +26,10 @@ PRS_JSON="$EVAL_DIR/fixtures/prs.json"
 TIMEOUT_SECS="${LIZARD_EVAL_TIMEOUT:-900}"   # 15 min hard cap per case
 JOBS="${LIZARD_EVAL_JOBS:-12}"               # cases reviewed concurrently
 ENGINE="${LIZARD_EVAL_ENGINE:-claude}"       # claude | codex
+# Codex model:effort per expected tier, matching the PR dashboard's reviewer models.
+CODEX_T1="${LIZARD_EVAL_CODEX_T1:-gpt-6-luna:xhigh}"
+CODEX_T2="${LIZARD_EVAL_CODEX_T2:-gpt-6.1-terra:medium}"
+CODEX_T3="${LIZARD_EVAL_CODEX_T3:-gpt-6.1-terra:xhigh}"
 
 die() { printf 'run.sh: %s\n' "$*" >&2; exit 1; }
 
@@ -84,7 +88,7 @@ RESULTS_DIR="$EVAL_DIR/results/$RUN_ID"
 mkdir -p "$RESULTS_DIR"
 
 MODEL="${LIZARD_EVAL_MODEL:-default}"
-[ "$ENGINE" = "codex" ] && MODEL="codex:$MODEL"
+[ "$ENGINE" = "codex" ] && [ -z "${LIZARD_EVAL_MODEL:-}" ] && MODEL="codex:T1=$CODEX_T1,T2=$CODEX_T2,T3=$CODEX_T3"
 jq -n --arg run "$RUN_ID" --arg model "$MODEL" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --argjson cases "$(printf '%s\n' "${CASE_IDS[@]}" | jq -R . | jq -s .)" \
   '{run_id:$run, model:$model, started_at:$at, cases:$cases}' \
@@ -122,6 +126,12 @@ process_case() {
 
   local model_args=()
   [ -n "${LIZARD_EVAL_MODEL:-}" ] && model_args=(--model "$LIZARD_EVAL_MODEL")
+  if [ "$ENGINE" = "codex" ] && [ -z "${LIZARD_EVAL_MODEL:-}" ]; then
+    local tier pick
+    tier="$(jq -r --arg id "$id" '.[] | select(.id==$id) | .expected_tier' "$CASES_JSON")"
+    case "$tier" in quick) pick="$CODEX_T1" ;; deep) pick="$CODEX_T3" ;; *) pick="$CODEX_T2" ;; esac
+    model_args=(-m "${pick%%:*}" -c "model_reasoning_effort=\"${pick##*:}\"")
+  fi
 
   local skill_ref="Use the lizard skill"
   [ "$ENGINE" = "codex" ] && skill_ref="Read and follow the lizard skill at $SKILL_SRC/SKILL.md (ignore any installed copy)"
