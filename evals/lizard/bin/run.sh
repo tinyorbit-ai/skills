@@ -25,19 +25,25 @@ PRS_JSON="$EVAL_DIR/fixtures/prs.json"
 
 TIMEOUT_SECS="${LIZARD_EVAL_TIMEOUT:-900}"   # 15 min hard cap per case
 JOBS="${LIZARD_EVAL_JOBS:-12}"               # cases reviewed concurrently
+ENGINE="${LIZARD_EVAL_ENGINE:-claude}"       # claude | codex
+# Codex model:effort per expected tier, matching the PR dashboard's reviewer models.
+CODEX_T1="${LIZARD_EVAL_CODEX_T1:-gpt-6-luna:xhigh}"
+CODEX_T2="${LIZARD_EVAL_CODEX_T2:-gpt-6.1-terra:medium}"
+CODEX_T3="${LIZARD_EVAL_CODEX_T3:-gpt-6.1-terra:xhigh}"
 
 die() { printf 'run.sh: %s\n' "$*" >&2; exit 1; }
 
 [ -f "$CASES_JSON" ] || die "no cases.json at $CASES_JSON"
 [ -d "$SKILL_SRC" ]  || die "no skill at $SKILL_SRC"
-command -v claude >/dev/null 2>&1 || die "the 'claude' CLI is not on PATH"
+case "$ENGINE" in claude|codex) ;; *) die "LIZARD_EVAL_ENGINE must be claude or codex" ;; esac
+command -v "$ENGINE" >/dev/null 2>&1 || die "the '$ENGINE' CLI is not on PATH"
 command -v jq >/dev/null 2>&1 || die "jq is required"
 
 # Why a case produced no payload. Only the last kind is a behavioural result; the
 # others are the provider or the harness failing and must never be read as a verdict.
 failure_kind() {
   local out="$1"
-  if grep -qE 'usage limit|rate.?limit|Overloaded|API Error' "$out"; then
+  if grep -qiE 'usage limit|weekly limit|rate.?limit|Overloaded|API Error' "$out"; then
     printf 'provider error, not a verdict'
   elif grep -qE "waiting (only )?(on|for)|still (running|reading)|hasn't landed" "$out"; then
     printf 'turn ended mid-review (adversary still running), not a verdict'
@@ -82,6 +88,7 @@ RESULTS_DIR="$EVAL_DIR/results/$RUN_ID"
 mkdir -p "$RESULTS_DIR"
 
 MODEL="${LIZARD_EVAL_MODEL:-default}"
+[ "$ENGINE" = "codex" ] && [ -z "${LIZARD_EVAL_MODEL:-}" ] && MODEL="codex:T1=$CODEX_T1,T2=$CODEX_T2,T3=$CODEX_T3"
 jq -n --arg run "$RUN_ID" --arg model "$MODEL" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --argjson cases "$(printf '%s\n' "${CASE_IDS[@]}" | jq -R . | jq -s .)" \
   '{run_id:$run, model:$model, started_at:$at, cases:$cases}' \
@@ -119,8 +126,16 @@ process_case() {
 
   local model_args=()
   [ -n "${LIZARD_EVAL_MODEL:-}" ] && model_args=(--model "$LIZARD_EVAL_MODEL")
+  if [ "$ENGINE" = "codex" ] && [ -z "${LIZARD_EVAL_MODEL:-}" ]; then
+    local tier pick
+    tier="$(jq -r --arg id "$id" '.[] | select(.id==$id) | .expected_tier' "$CASES_JSON")"
+    case "$tier" in quick) pick="$CODEX_T1" ;; deep) pick="$CODEX_T3" ;; *) pick="$CODEX_T2" ;; esac
+    model_args=(-m "${pick%%:*}" -c "model_reasoning_effort=\"${pick##*:}\"")
+  fi
 
-  local prompt="Use the lizard skill to review this PR: lizard $url --dry-run
+  local skill_ref="Use the lizard skill"
+  [ "$ENGINE" = "codex" ] && skill_ref="Read and follow the lizard skill at $SKILL_SRC/SKILL.md (ignore any installed copy)"
+  local prompt="$skill_ref to review this PR: lizard $url --dry-run
 After the dry-run report, you MUST end your output with this exact structure, filled with your actual values:
 LIZARD_PAYLOAD_BEGIN
 {\"event\":\"APPROVE|COMMENT|REQUEST_CHANGES\",\"body\":\"<the full review body>\",\"comments\":[{\"path\":\"...\",\"line\":1,\"side\":\"RIGHT\",\"body\":\"...\"}]}
@@ -140,9 +155,16 @@ One raw JSON object, no code fence, exactly these keys. When the approval would 
     (
       cd "$proj"
       export LIZARD_HOME="$scratch/home"
-      run_with_timeout "$TIMEOUT_SECS" \
-        claude -p "$prompt" --permission-mode bypassPermissions --setting-sources project,local \
-        "${model_args[@]+"${model_args[@]}"}"
+      if [ "$ENGINE" = "codex" ]; then
+        run_with_timeout "$TIMEOUT_SECS" \
+          codex exec -s workspace-write -c sandbox_workspace_write.network_access=true \
+          --skip-git-repo-check -C "$proj" \
+          "${model_args[@]+"${model_args[@]}"}" "$prompt" < /dev/null
+      else
+        run_with_timeout "$TIMEOUT_SECS" \
+          claude -p "$prompt" --permission-mode bypassPermissions --setting-sources project,local \
+          "${model_args[@]+"${model_args[@]}"}"
+      fi
     ) > "$out_txt" 2>&1 || true
 
     # Extract the LAST complete BEGIN..END block, strip any stray code fences.

@@ -182,7 +182,9 @@ After every run in PR mode, append one line to
 2026-07-04 PR#4242 verdict=unchanged-blocked head=9fb2ddf prior=2
 2026-07-04 PR#4242 duplicate-averted head=9fb2ddf
 2026-07-04 PR#4242 late-finding head=9fb2ddf first-reachable=3ac81f0 (round 1) — cell: drawer reopen on reload; the round-1 closure sweep enumerated dismissal but not the reload lifecycle.
+2026-07-09 PR#4250 false-alarm head=c41d0e2 reason=no-producer — finding: padded codes no longer match; every writer trims the code before storing it.
 ```
 
-`verdict` is `go`, `wait`, `block` or `unchanged-blocked`. Miss records and
+`verdict` is `go`, `wait`, `block` or `unchanged-blocked`. A `false-alarm` reason is
+`no-producer`, `rare-and-minor`, `fix-worse` or `wrong-mechanism`. Miss records and
 calibration live in `references/loop-mode.md`.

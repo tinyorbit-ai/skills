@@ -111,3 +111,13 @@ was a false-🦎 (stamped). Two harness fixes landed alongside: `run.sh` passes
 `--setting-sources project,local` so a global install can't shadow the working-tree skill,
 and `grade.mjs` accepts the `hold=` metadata field `lint.sh` already allowed.
 `branch-20261127-r2` re-ran the two rollout cases and `major-proxy-gate` after the scope.md clarification: all three pass (3-case run, not a full row).
+| 2026-12-07 | trigger-codex | codex:T1=gpt-6-luna:xhigh,T2=gpt-6.1-terra:medium,T3=gpt-6.1-terra:xhigh | 4/22 | 0 | 0 | 100% |
+| 2026-12-07 | trigger-codex-full | codex:T1=gpt-6-luna:xhigh,T2=gpt-6.1-terra:medium,T3=gpt-6.1-terra:xhigh | 21/22 | 0 | 1 | 100% |
+
+`trigger-codex*` runs use the new Codex engine (`LIZARD_EVAL_ENGINE=codex`, model and effort per tier as the
+PR dashboard sets them), run while the headless Claude quota was spent. `trigger-codex` is the trigger-test
+branch on the four new cases: 4/4, where the old skill on Codex scored 3/4 (`clean-rare-harmless-race` blocked
+a duplicate-email race as major). `trigger-codex-full` is 21/22 with false-🦎 0. Its one miss,
+`clean-checkout-change-signed-off` (not-yet: "nothing in checkout sets the flag"), is the same on the old
+skill under Codex, so it comes from the engine, not this change; the case passed under Claude on 2026-11-27.
+| 2026-12-07 | trigger-codex-r2 | codex:T1=gpt-6-luna:xhigh,T2=gpt-6.1-terra:medium,T3=gpt-6.1-terra:xhigh | 6/22 | 0 | 0 | 100% |

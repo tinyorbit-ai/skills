@@ -64,6 +64,10 @@ this.” It still blocks at its own severity; a real problem does not stop being
 because it surfaced late. What changes is the story the author is told — never let a
 miss read as damage they introduced.
 
+Each round's new findings pass the trigger test like any other. A narrower ordering
+found inside the fix for a rare race is the spiral this rule exists to stop, not
+progress.
+
 Round-after-round discovery is a review failure even when every finding is real.
 Record it: append a `late-finding` ledger line naming the missed cell and the sweep
 that should have enumerated it, so the pattern shows up in calibration instead of only
@@ -83,6 +87,7 @@ to "hold by default":
 | **Intended** | Read the stated intent against the linked issue/PR description. |
 | **Magnitude** — "real, but not at this scale" | Check the cited measurement (row counts, table size, traffic, timings) and whether the bound they claim actually holds in the code. |
 | **Mechanism** — "the fix you asked for cannot work" | Check the mechanism itself. If the prescribed fix is genuinely not implementable, the finding is **void until re-derived** with one that is. |
+| **Odds** — "real, but rare and cheap", or an accepted known limitation | Run the trigger test in `scope.md`: the producer, how rare, the harm. A rare trigger whose harm isn't severe concedes to a minor; on such a finding, a limitation the author names with its odds and cost is a decision, not an argument to win. A severe harm stands whatever the author accepts. |
 
 If the claim holds, concede plainly and reclassify — a blocking `introduced` finding
 the author proves `pre-existing` becomes a non-blocking follow-up — then withdraw the

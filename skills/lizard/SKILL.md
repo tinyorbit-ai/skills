@@ -60,11 +60,11 @@ protection owns CI; note it in the receipts).
 
 **Proof is the reviewer's job, both ways.** Missing safety evidence on a high-risk
 surface the PR introduces or worsens can block, but gather it yourself; never ask the
-author (pre-deploy limits: `references/scope.md`). A major or critical finding carries
-the same burden: trace the behaviour, don't infer it from a name or default. The burden
-scales with what you ask the author to undo, is re-earned every round, and covers the
-fix you prescribe: before asking an author to reject a state, prove no legitimate
-caller produces it (`references/criteria.md` §3).
+author (pre-deploy limits: `references/scope.md`). A major or critical carries the same
+burden: trace it, cite what produces its trigger, and block a rare one only for severe
+harm (`references/scope.md` trigger test). It is re-earned every round, and covers
+your fix: it must cost less than the failure, and before it rejects a state, prove no
+legitimate caller produces it (`references/criteria.md` §3).
 
 ## The stamp contract
 

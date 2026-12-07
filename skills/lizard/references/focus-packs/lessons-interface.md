@@ -2,7 +2,7 @@
 
 Load when the PR changes user-facing flows, forms, pickers, builders, rendered state, copy that promises behaviour, or docs describing a UI.
 
-Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything.
+Field lessons from completed reviews. Each is a proof prompt, not a presumed finding: trace the current PR before raising anything. An interleaving or variant the proof shows is possible still passes the trigger test in `references/scope.md` before it blocks.
 
 - **Composable surfaces can form dead ends.** Signal: optional block unions or a
   pre-flow builder where only one block owns the next action. Proof: enumerate

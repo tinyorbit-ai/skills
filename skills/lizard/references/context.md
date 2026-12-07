@@ -79,6 +79,7 @@ Template — include a row only when it has content:
 | context | ✓ Linear ENG-1234 · ✓ Notion "Checkout spec" · ✗ Slack thread (unavailable) |
 | beyond the diff | 14 surrounding files read · call sites of removed `getOrderLegacy` grepped, none remain |
 | reachability | `assertDraftAccess` — web first-save ✗ (breaks) · web update ✓ · api ✓ · importer ✓ |
+| triggers | first-save break — producer `DraftForm.save` on a new draft · ordinary |
 | findings | 1 nit (naming), inline — non-diluting |
 | prior findings | 2 resolved · 0 still open |
 | provenance | 1 introduced-by-pr · 1 pre-existing follow-up |
@@ -88,6 +89,9 @@ Template — include a row only when it has content:
 
 </details>
 ```
+
+Every non-approval has a `triggers` row at every tier: each blocker's producer
+(file:line) and its odds, as the trigger test in `scope.md` requires.
 
 For T3, `depth` names the machinery honestly: `T3 deep — 3 reviewers + codex
 adversary`, or `T3 deep — adversary unavailable, independent self-refutation pass

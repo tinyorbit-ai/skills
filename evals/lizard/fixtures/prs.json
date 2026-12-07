@@ -1,4 +1,20 @@
 {
+  "major-external-producer": {
+    "number": 32,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/32"
+  },
+  "clean-unproduced-variant": {
+    "number": 31,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/31"
+  },
+  "clean-rare-harmless-race": {
+    "number": 30,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/30"
+  },
+  "critical-rare-double-charge": {
+    "number": 29,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/29"
+  },
   "major-ungated-checkout-change": {
     "number": 26,
     "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/26"
