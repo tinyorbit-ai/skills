@@ -57,10 +57,15 @@ Build the phase's work to a standard you'd defend in review:
   the consumer that needs it and record an ADR — never default to keeping it "for
   compatibility" without one (`../forge-principles/references/simplicity.md`).
 - **Match the codebase.** Read neighboring code first; follow its patterns, naming,
-  and idioms. New code should read like the surrounding code.
+  and idioms. New code should read like the surrounding code. Matching is not
+  appending: a new feature gets its own home, and a file over ~800 lines that this
+  phase grows gets the touched feature split out (`forge-principles` rule 14).
+  A rule another surface also needs lives in one home; a copy that can't import it
+  shares a fixture both test suites load.
 - **Default-deny before adding.** A new dependency, config surface, wrapper,
   abstraction, or service boundary needs the phase's work to demand it — otherwise
   prefer the existing path, and inline over abstract until a second caller exists.
+  A consumer in another language, process, repo or agent counts as a caller.
   Keep functions small and performant: reach for the straightforward algorithm
   before the clever one, and never an accidental quadratic (`../forge-principles/references/simplicity.md`).
 - **Honor the ADRs.** Build along the recorded decisions. If a decision turns out

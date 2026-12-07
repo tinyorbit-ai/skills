@@ -83,8 +83,9 @@ landing is one commit and base is never edited afterwards.
 
    Write or update any ADR or `wiki/notes/` entry the phase needs and link it.
 2. **Architecture.** If the phase added or changed a component, boundary, data flow,
-   scale assumption or the central bet, update `wiki/architecture.md` (parts list
-   included) and add "architecture updated" to the entry. Otherwise say "architecture
+   scale assumption, the central bet, a feature home, a contract or its consumers,
+   or a driver, update `wiki/architecture.md` (parts list, Homes, Contracts and
+   Drivers included) and add "architecture updated" to the entry. Otherwise say "architecture
    unchanged" in the entry.
 3. **Wiki upkeep.** Run `../forge-wiki/scripts/wiki-maintain.mjs --fix` with node
    (the path is relative to this skill's folder). It regenerates every index and applies the

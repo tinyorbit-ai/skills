@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo</title>
+  <style>
+    body { font: 16px/1.4 system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+    li { padding: .4rem 0; border-bottom: 1px solid #eee; list-style: none; }
+    li.done { color: #888; text-decoration: line-through; }
+    .due { color: #a40; font-size: .85em; margin-left: .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Todo</h1>
+  <form id="add"><input name="title" placeholder="New todo" required> <button>Add</button></form>
+  <ul id="list"></ul>
+  <script>
+    const CACHE_KEY = 'todos:last';
+
+    async function refresh() {
+      const res = await fetch('/todos');
+      const todos = await res.json();
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), todos }));
+      render(todos);
+    }
+
+    function render(todos) {
+      const list = document.getElementById('list');
+      list.replaceChildren(...todos.map((t) => {
+        const li = document.createElement('li');
+        li.className = t.done ? 'done' : '';
+        li.textContent = t.title;
+        if (t.due) {
+          const due = document.createElement('span');
+          due.className = 'due';
+          due.textContent = t.due;
+          li.append(due);
+        }
+        li.addEventListener('click', async () => {
+          await fetch(`/todos/${t.id}/${t.done ? 'reopen' : 'done'}`, { method: 'POST' });
+          refresh();
+        });
+        return li;
+      }));
+    }
+
+    document.getElementById('add').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = new FormData(e.target).get('title');
+      await fetch('/todos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title }) });
+      e.target.reset();
+      refresh();
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

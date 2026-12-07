@@ -61,6 +61,12 @@ are the shared data it uses: a field, table or API shape, spelled the same every
 it appears in the plan; data that comes from outside the plan is marked `(outside)`.
 `QA` is the tools QA needs. List items in backticks, separated by commas.
 
+The phase that adds a second consumer of a contract (`architecture.md` Contracts
+table) puts the contract's guard in its gate: both suites load the shared fixture or
+generated file, and the gate runs both. When the phase creates the guard, list it
+under `Owns` as `(new)`, in a root plan too. `forge-harden` checks that every guard
+exists or is owned that way.
+
 The gate must assert the Goal's own observable — name the command and the expected
 output that only this phase's work can produce. `typecheck && lint && test` runs at
 review and ship on every phase anyway; it proves hygiene, **never the goal, so it is
