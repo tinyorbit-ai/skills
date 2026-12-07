@@ -143,11 +143,23 @@ nits. For each substantive disagreement:
    add a fixture or cite existing coverage. Reviewer disagreements that never affect
    the criteria or evals are not a learning loop.
 
+**Overrule detection**: the other half of the loop. Miss detection only ever adds
+scrutiny, so on its own every lesson makes lizard stricter. Once per sweep per repo,
+also check the PRs that merged while lizard's latest verdict was `not yet.` or `do not
+merge.`, and every lizard review someone dismissed. For each blocker on them, re-run
+the trigger test in `scope.md` on the merged head and read the author's reply. Grade
+it `valid` (a real problem the team chose to ship), or `false alarm` with one reason:
+`no-producer`, `rare-and-minor`, `fix-worse` or `wrong-mechanism`. Append a
+`false-alarm` ledger line (`references/dedup.md`) naming the finding and the reason.
+A shape that repeats becomes a blind-spot entry, so the queue learns both ways.
+
 ## Blind-spot entries
 
 Writing one is **mandatory** on any detected miss, any retro grading below
-near-miss, and any user-provided incident correlation — never optional, never
-deferred. Format for `~/.lizard/blind-spots.md`, one entry per lesson, deduped:
+near-miss, any repeated false-alarm shape, and any user-provided incident
+correlation — never optional, never deferred. For a false alarm the first field names
+the shape that blocked wrongly, and `required proof` names the trigger evidence that
+would have dropped it. Format for `~/.lizard/blind-spots.md`, one entry per lesson, deduped:
 
 ```markdown
 - **missed pattern** — the production failure shape the review didn't catch

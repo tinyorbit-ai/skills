@@ -84,7 +84,8 @@ of an existing subsystem, an abstraction that will force future contortions.
 - **Assertions of broken behavior must be grounded, not inferred.** A correctness
   finding is only as strong as the evidence under it — trace the real behavior (read
   the helper, follow the value, check the default) instead of inferring it from a name
-  or a plausible story. Ungrounded, it's a question, not a major.
+  or a plausible story. That includes the state it needs: name what produces it, not
+  only that nothing rejects it. Ungrounded, it's a question, not a major.
 
 **Proof obligation — reachability.** A unit is only reviewed once every way of
 reaching it is. Before judging a change to anything more than one caller or lifecycle
@@ -103,9 +104,10 @@ boundary; a producer whose consumer mounts under a different gate; any id minted
 client before the server has stored it.
 
 An unenumerated cell is unreviewed, not safe — the happy-path cell is never the one
-that breaks. Record the grid in the receipts, naming the cell that motivated the
-change and every materially different cell by caller or symbol; "callers checked ✓"
-is not a receipt. Finding one bug in a grid and stopping is what turns one review
+that breaks. An enumerated cell is a candidate, not a finding: it blocks only through
+the trigger test in `scope.md`. Record the grid in the receipts, naming the cell that
+motivated the change and every materially different cell by caller or symbol;
+"callers checked ✓" is not a receipt. Finding one bug in a grid and stopping is what turns one review
 into four.
 
 **Proof obligation — changed invariants.** When changed code introduces or worsens a

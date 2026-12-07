@@ -72,9 +72,10 @@ Field lessons from completed reviews. Each is a proof prompt, not a presumed fin
   destination.
 - **Every consumer must apply the producer's equivalence.** Signal: case-folding,
   trimming, aliasing or a canonical-key change on one side while another stores raw
-  values, indexes an exact map, or holds keys an older writer persisted. Proof: carry
-  case and space variants, aliases and every legacy stored shape through validation,
-  storage and each exact lookup; does every hop reach the same record?
+  values, indexes an exact map, or holds keys an older writer persisted. Proof: list
+  the shapes each real writer stores, legacy writers included, and carry those through
+  validation, storage and each exact lookup; does every hop reach the same record? A
+  variant no writer produces is not a case.
 - **Every copy of a value must converge on the newest source.** Signal: a mirror,
   denormalized timestamp, client cache or cached absence has more than one writer; a
   compare-and-set drops its conflict; an insert replaced a refresh that purged. Proof:

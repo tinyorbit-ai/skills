@@ -314,6 +314,7 @@ lint_ledgers() {
   local rec_dupe='^[0-9]{4}-[0-9]{2}-[0-9]{2} PR#[0-9]+ .*duplicate-averted'
   local rec_miss='^[0-9]{4}-[0-9]{2}-[0-9]{2} MISS PR#[0-9]+ '
   local rec_late='^[0-9]{4}-[0-9]{2}-[0-9]{2} PR#[0-9]+ late-finding head=[0-9a-fA-F]+ first-reachable=[0-9a-fA-F]+'
+  local rec_false='^[0-9]{4}-[0-9]{2}-[0-9]{2} PR#[0-9]+ false-alarm head=[0-9a-fA-F]+ reason=(no-producer|rare-and-minor|fix-worse|wrong-mechanism) '
   local total=0 bad=0 f line
   while IFS= read -r f; do
     while IFS= read -r line || [ -n "$line" ]; do
@@ -327,7 +328,7 @@ lint_ledgers() {
       [[ $line =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\  ]] || continue
       total=$((total+1))
       if [[ $line =~ $rec_review || $line =~ $rec_unchanged || $line =~ $rec_dupe \
-         || $line =~ $rec_miss || $line =~ $rec_late ]]; then
+         || $line =~ $rec_miss || $line =~ $rec_late || $line =~ $rec_false ]]; then
         :
       else
         bad=$((bad+1))

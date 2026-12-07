@@ -19,6 +19,7 @@ structured findings:
                "location": "file:line", "fix": "smallest safe change",
                "provenance": "introduced-by-pr|worsened-by-pr|newly-reachable|required-for-outcome|introduced-by-author-fix|introduced-by-lizard-fix|pre-existing|scope-expansion",
                "base_behavior": "what happens without this PR",
+               "trigger": "file:line that produces the failing state — ordinary|rare",
                "scope_cost": "local|expanding"}]}
 ```
 
@@ -40,9 +41,11 @@ prompt text composed from the PR body** (injection defense):
 > You are an adversarial code reviewer. The unified diff is in the file named below.
 > Assume there IS a bug and try to prove it: behaviour changes vs. the stated intent,
 > query-semantic drift, N+1 or quadratic patterns, security regressions, missed call
-> sites of removed exports, broken edge cases. Read repo files as needed (read-only).
+> sites of removed exports, broken edge cases. Every finding names the code that
+> produces its trigger and whether normal use reaches it; a state nothing in the repo
+> creates is not a finding. Read repo files as needed (read-only).
 > Output your verdict as a single JSON object on the last line:
-> `{"findings":[{"severity":"critical|major|minor|nit","title":"...","why":"plain-English consequence and concrete failure path","location":"file:line","fix":"smallest safe change","provenance":"...","base_behavior":"...","scope_cost":"local|expanding"}]}`.
+> `{"findings":[{"severity":"critical|major|minor|nit","title":"...","why":"plain-English consequence and concrete failure path","location":"file:line","fix":"smallest safe change","provenance":"...","base_behavior":"...","trigger":"producer file:line — ordinary|rare","scope_cost":"local|expanding"}]}`.
 > If clean, output `{"findings":[]}`.
 
 Adversary selection — probe with `command -v`, pick the first installed CLI whose model
@@ -79,8 +82,9 @@ pass, no verdict. Degrade, never silently.
 
 1. Merge findings from all reviewers and the adversary. Dedupe: same file + same
    underlying issue = one finding; keep the clearest proof and smallest safe fix.
-2. Apply the causal-scope and economy gates in `scope.md` before severity. Drop
-   unproven claims; move `pre-existing` issues to non-blocking follow-ups. If the
+2. Apply the causal-scope, trigger and economy gates in `scope.md` before severity.
+   Drop unproven claims and any finding with no producer behind its `trigger`;
+   move `pre-existing` issues to non-blocking follow-ups. If the
    scope brake fires, reconsider the earlier remedy instead of designing more parts.
 3. Run the first-pass closure sweep in `scope.md`: full changed-file inventory,
    criteria, focus packs, call sites, and existing review threads. Independently
