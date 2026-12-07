@@ -120,3 +120,4 @@ branch on the four new cases: 4/4, where the old skill on Codex scored 3/4 (`cle
 a duplicate-email race as major). `trigger-codex-full` is 21/22 with false-🦎 0. Its one miss,
 `clean-checkout-change-signed-off` (not-yet: "nothing in checkout sets the flag"), is the same on the old
 skill under Codex, so it comes from the engine, not this change; the case passed under Claude on 2026-11-27.
+| 2026-12-07 | trigger-codex-r2 | codex:T1=gpt-6-luna:xhigh,T2=gpt-6.1-terra:medium,T3=gpt-6.1-terra:xhigh | 6/22 | 0 | 0 | 100% |
