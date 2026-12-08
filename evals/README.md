@@ -425,3 +425,14 @@ no network.
   not in `judgeFiles`. `forge-plan-structural`: 3/3 → 3/3, medians 8·9·10·10 both.
   Codex agents read the global `~/.agents/skills/forge-dx` and `forge-polish` SKILL.md
   (not under test) on both sides. No run read a global forge-principles file.
+- **2026-12-08** · tier 2 Codex re-run after two eval fixes (`1502a53`): the homes check
+  now gives the page an inert DOM and tries every id comparison as the tie-break; the
+  tripwired plan judges now see `wiki/decisions/*.md`. Codex agent and judge, `--runs 3
+  --no-cache`, 0 errored runs, same BEFORE/AFTER as 2026-12-07. **Not comparable to
+  Claude.** `forge-review-homes`: BEFORE 0/3, medians drift_guard 5 · feature_home 0 ·
+  restraint 8; AFTER 2/3 deterministic, 6 · 5 · 8, FAIL. Run 1 on both sides fails "no
+  orderTodos in the page script" with no load error, so the page hid the function;
+  workdirs were not kept. `forge-plan-tripwired-simple`: 0/3 → 0/3, medians 6·10·5·10
+  both. `forge-plan-tripwired-comprehensive`: **BEFORE PASS → AFTER FAIL**, medians
+  10·8·7·10 → 10·9·6·10. gates_prove_goals fell from 6/7/8 to 6/5/6. All three AFTER
+  runs require a live Open Library lookup to pass a gate.
