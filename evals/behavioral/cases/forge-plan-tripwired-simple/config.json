@@ -1,6 +1,6 @@
 {
   "skills": ["forge-plan", "forge"],
-  "judgeFiles": ["wiki/plan.md", "wiki/architecture.md", "wiki/brief.md"],
+  "judgeFiles": ["wiki/plan.md", "wiki/architecture.md", "wiki/brief.md", "wiki/decisions/*.md"],
   "rubricSources": ["skills/forge-principles/references/simplicity.md"],
   "timeoutMinutes": 25
 }

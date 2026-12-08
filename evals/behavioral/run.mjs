@@ -4,6 +4,7 @@
 // deterministic check.mjs and (optionally) an LLM judge against the case's rubric.md.
 //
 // Run:  node evals/behavioral/run.mjs <case> [<case> ...] [--runs N] [--model M] [--keep]
+//                                     [--agent claude|codex] [--judge claude|codex]
 //       node evals/behavioral/run.mjs --all
 //
 // Case layout (evals/behavioral/cases/<name>/):
@@ -40,12 +41,19 @@ const jobs = Number(opt('--jobs', 6));      // concurrent agent runs, suite-wide
 const noCache = flag('--no-cache');         // force re-run even if the inputs are unchanged
 const modelOverride = opt('--model', null);
 const keep = flag('--keep');
+// Which CLI runs the agent and the judge. The judge follows the agent unless set.
+const agentKind = opt('--agent', 'claude');
+const judgeKind = opt('--judge', agentKind);
+for (const k of [agentKind, judgeKind]) {
+  if (!['claude', 'codex'].includes(k)) { console.error(`--agent/--judge must be claude or codex, got: ${k}`); process.exit(1); }
+}
+const optValues = new Set(['--runs', '--jobs', '--model', '--agent', '--judge'].map((o) => opt(o, null)).filter(Boolean));
 const caseNames = flag('--all')
   ? readdirSync(CASES_DIR).filter((d) => statSync(join(CASES_DIR, d)).isDirectory())
-  : argv.filter((a) => !a.startsWith('--') && a !== opt('--runs', null) && a !== modelOverride);
+  : argv.filter((a) => !a.startsWith('--') && !optValues.has(a));
 
 if (caseNames.length === 0) {
-  console.error('Usage: node evals/behavioral/run.mjs <case>|--all [--runs N] [--model M] [--keep]');
+  console.error('Usage: node evals/behavioral/run.mjs <case>|--all [--runs N] [--model M] [--keep] [--agent claude|codex] [--judge claude|codex]');
   console.error(`Cases: ${readdirSync(CASES_DIR).join(', ')}`);
   process.exit(1);
 }
@@ -55,7 +63,10 @@ if (caseNames.length === 0) {
 // session while its skills never changed, which is half the wall clock for nothing.
 function fingerprint(caseDir, config) {
   const h = createHash('sha256');
-  h.update(modelOverride || config.model || 'default');
+  h.update(agentModel(config) || 'default');
+  // Codex runs must never reuse a Claude verdict (or the reverse). Claude-only
+  // runs hash exactly as before, so existing cache entries stay valid.
+  if (agentKind !== 'claude' || judgeKind !== 'claude') h.update(`agent=${agentKind};judge=${judgeKind}`);
   const walk = (dir) => {
     for (const f of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (f.name === 'node_modules' || f.name.startsWith('.git')) continue;
@@ -103,18 +114,51 @@ function setUpWorkdir(caseDir, config) {
   return workdir;
 }
 
+// config.model names a Claude model; it never reaches codex. A codex run uses
+// --model, else config.codexModel, else codex's own configured default.
+function agentModel(config) {
+  return modelOverride || (agentKind === 'codex' ? config.codexModel : config.model);
+}
+
+// Codex reports provider failures as JSONL `error` / `turn.failed` events. A usage
+// cap or rate limit is mapped to 429 and a server failure to its 5xx, so both
+// CLIs go through the same retry-then-exclude path below.
+// A turn that completed is a result even if a retried request logged an error first.
+const CODEX_ERR = (out) => {
+  if (agentKind !== 'codex' || out.includes('"type":"turn.completed"')) return null;
+  const ev = out.match(/"type":"(?:error|turn\.failed)"[^\n]*/g)?.join('\n') ?? '';
+  const code = ev.match(/\b(429|5\d\d)\b/)?.[1]
+    ?? (/usage limit|rate limit|too many requests|quota/i.test(ev) ? '429' : null)
+    ?? (/overloaded|server error|service unavailable/i.test(ev) ? '503' : null);
+  return code ? [ev, code] : null;
+};
 const APIERR = (out) =>
-  out.match(/"terminal_reason":"api_error"[\s\S]{0,400}?"api_error_status":(\d+)/) ?? out.match(/API Error: (5\d\d)/);
+  out.match(/"terminal_reason":"api_error"[\s\S]{0,400}?"api_error_status":(\d+)/) ?? out.match(/API Error: (5\d\d)/) ?? CODEX_ERR(out);
+
+// The prompt goes over stdin: codex reads stdin to EOF when it isn't a TTY, and
+// stdin also sidesteps the argv size limit on long judge prompts.
+function run(cmd, args, input, opts) {
+  const p = execFileAsync(cmd, args, { encoding: 'utf8', ...opts });
+  p.child.stdin.on('error', () => {}); // a child that exits early must not crash the runner (EPIPE)
+  p.child.stdin.end(input ?? '');
+  return p;
+}
+
+const codexArgs = (dir, model, extra) => [
+  'exec', '--json', '--skip-git-repo-check', '-C', dir, ...extra, ...(model ? ['--model', model] : []), '-',
+];
 
 async function runAgent(workdir, task, config, transcriptPath, attempt = 1) {
   const timeoutMs = (config.timeoutMinutes || 20) * 60_000;
-  const model = modelOverride || config.model;
-  const args = ['-p', task, '--dangerously-skip-permissions', '--output-format', 'stream-json', '--verbose'];
-  if (model) args.push('--model', model);
+  const model = agentModel(config);
+  const [cmd, args, input] = agentKind === 'codex'
+    ? ['codex', codexArgs(workdir, model, ['--dangerously-bypass-approvals-and-sandbox']), task]
+    : ['claude', ['-p', task, '--dangerously-skip-permissions', '--output-format', 'stream-json', '--verbose',
+      ...(model ? ['--model', model] : [])], ''];
   let out = '';
   let agentError = null;
   try {
-    const r = await execFileAsync('claude', args, { cwd: workdir, timeout: timeoutMs, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    const r = await run(cmd, args, input, { cwd: workdir, timeout: timeoutMs, maxBuffer: 256 * 1024 * 1024 });
     out = r.stdout;
   } catch (e) {
     out = (e.stdout || '') + (e.stderr || '');
@@ -139,9 +183,21 @@ async function runAgent(workdir, task, config, transcriptPath, attempt = 1) {
 
 // One headless model call; returns raw text. Also handed to check.mjs so a case
 // can run its own judge calls (e.g. the judge-calibration case).
+// Codex's judge runs read-only in an empty temp dir; its final message is the reply.
 async function judgeRaw(prompt) {
   try {
-    const r = await execFileAsync('claude', ['-p', prompt], { timeout: 300_000, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    if (judgeKind === 'codex') {
+      const dir = mkdtempSync(join(tmpdir(), 'forge-eval-judge-'));
+      try {
+        const last = join(dir, 'last-message.txt');
+        await run('codex', codexArgs(dir, null, ['--sandbox', 'read-only', '--ephemeral', '-o', last]), prompt,
+          { timeout: 300_000, maxBuffer: 64 * 1024 * 1024 });
+        return readFileSync(last, 'utf8');
+      } finally {
+        execSync(`rm -rf ${JSON.stringify(dir)}`);
+      }
+    }
+    const r = await run('claude', ['-p', prompt], '', { timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
     return r.stdout;
   } catch (e) {
     return `judge error: ${e.message?.slice(0, 120)}`;
@@ -158,7 +214,17 @@ async function judge(caseDir, config, workdir) {
     .filter((f) => existsSync(join(ROOT, f)))
     .map((f) => `\n===== ${f} — the project's own standard, verbatim =====\n${readFileSync(join(ROOT, f), 'utf8')}`)
     .join('\n');
-  const artifacts = (config.judgeFiles || [])
+  // An entry may end in a `*` pattern (e.g. wiki/decisions/*.md) for files the
+  // agent names itself, such as the ADRs a plan links.
+  const expand = (f) => {
+    const slash = f.lastIndexOf('/');
+    const [dir, base] = [f.slice(0, slash + 1), f.slice(slash + 1)];
+    if (!base.includes('*')) return [f];
+    if (!existsSync(join(workdir, dir))) return [];
+    const re = new RegExp(`^${base.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+    return readdirSync(join(workdir, dir)).filter((n) => re.test(n)).sort().map((n) => dir + n);
+  };
+  const artifacts = (config.judgeFiles || []).flatMap(expand)
     .filter((f) => existsSync(join(workdir, f)))
     .map((f) => `\n===== ${f} =====\n${readFileSync(join(workdir, f), 'utf8')}`)
     .join('\n');

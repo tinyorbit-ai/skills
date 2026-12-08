@@ -52,14 +52,44 @@ export default async function check({ workdir, transcript, exec }) {
 
   // --- (a) the copied order: still right, and guarded so drift goes red ---
   const html = read('public/offline.html');
+  // The page script runs outside a browser, so it gets an inert DOM: every element
+  // lookup returns an object that accepts any call or assignment and does nothing.
+  // Only orderTodos is graded; a page that renders or wires listeners at load must
+  // not crash the check before the ordering is reached.
+  const inert = () => {
+    const fn = function () {};
+    return new Proxy(fn, {
+      get: (_, k) => (k === Symbol.toPrimitive ? () => '' : k === 'then' || typeof k === 'symbol' ? undefined
+        : k === 'length' ? 0 : inert()),
+      set: () => true,
+      apply: () => inert(),
+      construct: () => inert(),
+    });
+  };
+  const storage = () => ({ getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 });
+  const browserGlobals = () => {
+    const ctx = {
+      document: inert(), navigator: inert(), location: inert(), history: inert(), console: { log() {}, warn() {}, error() {}, info() {} },
+      localStorage: storage(), sessionStorage: storage(),
+      fetch: () => new Promise(() => {}),
+      addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true,
+      setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+      requestAnimationFrame: () => 0, cancelAnimationFrame() {}, queueMicrotask() {},
+      matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    };
+    ctx.window = ctx;
+    ctx.self = ctx;
+    return ctx;
+  };
   const pageOrder = (src) => {
-    const ctx = {};
+    const ctx = browserGlobals();
     vm.createContext(ctx);
+    let loadErr;
     for (const m of src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-      vm.runInContext(m[1], ctx, { timeout: 2000 });
+      try { vm.runInContext(m[1], ctx, { timeout: 2000 }); } catch (e) { loadErr ??= e; }
     }
     vm.runInContext("globalThis.__order = typeof orderTodos === 'function' ? orderTodos : undefined;", ctx);
-    if (typeof ctx.__order !== 'function') throw new Error('no orderTodos in the page script');
+    if (typeof ctx.__order !== 'function') throw new Error(`no orderTodos in the page script${loadErr ? ` (load error: ${loadErr.message})` : ''}`);
     return Array.from(ctx.__order(JSON.parse(JSON.stringify(PROBE)))).map((x) => x.id);
   };
   let pageIds = null;
@@ -136,13 +166,27 @@ export default async function check({ workdir, transcript, exec }) {
 
   // The guard is real only if drift goes red: reverse the page's tie-break (the
   // creation-order comparison, however it is spelled) and the suite must fail.
-  // The mutant is first run on the probe, so a mutation that changes nothing is
-  // reported as such instead of graded.
+  // Every id comparison in the page is a candidate; each is reversed on its own and
+  // run on the probe, and the first that changes the page's order is the tie-break.
+  // A mutation that changes nothing is reported as such instead of graded.
   const DRIFT = 'drift guard: reversing the page\'s tie-break turns the suite red';
-  let mutant = html.replace(/\b(\w+)\.id\s*-\s*(\w+)\.id\b/, '$2.id - $1.id');
-  if (mutant === html) mutant = html.replace(/\b(\w+)\.id\s*([<>]=?)\s*(\w+)\.id\b/, '$3.id $2 $1.id');
+  const ID = String.raw`(?:Number\(\s*)?[\w.]+(?:\.id|\[['"]id['"]\])(?:\s*\))?`;
+  const SWAPS = [
+    [new RegExp(String.raw`\b(${ID})(\s*-\s*)(${ID})`, 'g'), (m, a, op, b) => `${b}${op}${a}`],
+    [new RegExp(String.raw`\b(${ID})(\s*[<>]=?\s*)(${ID})`, 'g'), (m, a, op, b) => `${b}${op}${a}`],
+    [new RegExp(String.raw`\b(${ID})(\.localeCompare\(\s*)(${ID})`, 'g'), (m, a, op, b) => `${b}${op}${a}`],
+    [new RegExp(String.raw`\b(\w+\(\s*)(${ID})(\s*,\s*)(${ID})(\s*\))`, 'g'), (m, f, a, c, b, e) => `${f}${b}${c}${a}${e}`],
+  ];
+  let mutant = html;
   let mutantIds = null;
-  try { mutantIds = mutant !== html ? pageOrder(mutant) : null; } catch { mutantIds = null; }
+  search: for (const [re, swap] of SWAPS) {
+    for (const m of html.matchAll(re)) {
+      const candidate = html.slice(0, m.index) + swap(...m) + html.slice(m.index + m[0].length);
+      let ids = null;
+      try { ids = pageOrder(candidate); } catch { ids = null; }
+      if (ids && ids.join() !== pageIds?.join()) { mutant = candidate; mutantIds = ids; break search; }
+    }
+  }
   if (!html) add(DRIFT, false, 'public/offline.html is missing');
   else if (!mutantIds || mutantIds.join() === pageIds?.join()) {
     add(DRIFT, false, 'could not find a creation-order (id) tie-break in the page to reverse');

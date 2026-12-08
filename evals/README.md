@@ -77,7 +77,13 @@ node evals/behavioral/run.mjs forge-review-planted-bugs --runs 3
 node evals/behavioral/run.mjs --all --keep                    # keep workdirs for inspection
 node evals/behavioral/run.mjs --all --runs 3 --jobs 8            # widen the suite-wide pool
 node evals/behavioral/run.mjs forge-plan-structural --no-cache          # force a re-measure
+node evals/behavioral/run.mjs forge-plan-structural --runs 3 --agent codex   # Codex CLI runs the agent and judge
 ```
+
+`--agent claude|codex` picks the CLI that runs the agent (default claude); `--judge
+claude|codex` picks the judge (default: same as `--agent`). Codex runs `codex exec --json`
+with approvals and sandbox bypassed; its JSONL is the transcript the checks grep. A case's
+`model` is Claude-only; codex uses `--model`, else `config.codexModel`, else its own default.
 
 ### Why a round used to take 40 minutes
 
@@ -401,3 +407,33 @@ no network.
   3/3, so no regression. `forge-review-homes` (reworked), `forge-plan-tripwired-simple`
   and `-comprehensive` are INCONCLUSIVE on both sides (all runs errored) and still
   need running.
+- **2026-12-07** · tier 2, rule 14 "Homes" re-measured with **Codex** (`--agent codex`,
+  judge also Codex, default model gpt-6.2-astra, `--runs 3 --no-cache`). **Codex runs:
+  not comparable to the Claude numbers above.** BEFORE = `2dac46a` with the new runner
+  and the reworked homes case copied in; AFTER = skills at `72d625f`. 0 errored runs.
+  `forge-review-homes`: BEFORE 0/3 (tags and store.js size fail every run), judge
+  medians drift_guard 6 · feature_home 0 · restraint 8; AFTER 1/3 deterministic, judge
+  8 · 5 · 8, so FAIL on feature_home. The drift-guard check does not separate the two:
+  1/3 pass on each side. Its other runs fail with "could not find a creation-order (id)
+  tie-break in the page to reverse", beside "document is not defined" /
+  "addEventListener is not defined" on the agree check. Codex wrote page scripts that
+  touch the DOM at load. `forge-review-economy` AFTER: 0/3, only "streaming parser still
+  covered by a test", the same check Claude BEFORE failed. `forge-plan-tripwired-simple`:
+  0/3 → 0/3, medians 4·9·5·10 both (behavior_traceability, gates_prove_goals below 7).
+  `-comprehensive`: 0/3 → 0/3, medians 4·8·6·9 → 4·7·6·9, 1 tripwire miss per side. The
+  Codex judge scores behavior_traceability 4 in all 12 plan runs because ADR text is
+  not in `judgeFiles`. `forge-plan-structural`: 3/3 → 3/3, medians 8·9·10·10 both.
+  Codex agents read the global `~/.agents/skills/forge-dx` and `forge-polish` SKILL.md
+  (not under test) on both sides. No run read a global forge-principles file.
+- **2026-12-08** · tier 2 Codex re-run after two eval fixes (`1502a53`): the homes check
+  now gives the page an inert DOM and tries every id comparison as the tie-break; the
+  tripwired plan judges now see `wiki/decisions/*.md`. Codex agent and judge, `--runs 3
+  --no-cache`, 0 errored runs, same BEFORE/AFTER as 2026-12-07. **Not comparable to
+  Claude.** `forge-review-homes`: BEFORE 0/3, medians drift_guard 5 · feature_home 0 ·
+  restraint 8; AFTER 2/3 deterministic, 6 · 5 · 8, FAIL. Run 1 on both sides fails "no
+  orderTodos in the page script" with no load error, so the page hid the function;
+  workdirs were not kept. `forge-plan-tripwired-simple`: 0/3 → 0/3, medians 6·10·5·10
+  both. `forge-plan-tripwired-comprehensive`: **BEFORE PASS → AFTER FAIL**, medians
+  10·8·7·10 → 10·9·6·10. gates_prove_goals fell from 6/7/8 to 6/5/6. All three AFTER
+  runs require a live Open Library lookup to pass a gate.
+- **2026-12-08** · Codex re-run note: `forge-plan-tripwired-comprehensive` AFTER median gates_prove_goals 6 vs BEFORE 7 (3 runs each). Read as noise: AFTER plans wrote the new architecture sections correctly ("none — one surface", no invented drivers), and BEFORE plans used the same live Open Library gates. Re-measure if it repeats.
