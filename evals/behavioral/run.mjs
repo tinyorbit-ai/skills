@@ -214,7 +214,17 @@ async function judge(caseDir, config, workdir) {
     .filter((f) => existsSync(join(ROOT, f)))
     .map((f) => `\n===== ${f} — the project's own standard, verbatim =====\n${readFileSync(join(ROOT, f), 'utf8')}`)
     .join('\n');
-  const artifacts = (config.judgeFiles || [])
+  // An entry may end in a `*` pattern (e.g. wiki/decisions/*.md) for files the
+  // agent names itself, such as the ADRs a plan links.
+  const expand = (f) => {
+    const slash = f.lastIndexOf('/');
+    const [dir, base] = [f.slice(0, slash + 1), f.slice(slash + 1)];
+    if (!base.includes('*')) return [f];
+    if (!existsSync(join(workdir, dir))) return [];
+    const re = new RegExp(`^${base.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+    return readdirSync(join(workdir, dir)).filter((n) => re.test(n)).sort().map((n) => dir + n);
+  };
+  const artifacts = (config.judgeFiles || []).flatMap(expand)
     .filter((f) => existsSync(join(workdir, f)))
     .map((f) => `\n===== ${f} =====\n${readFileSync(join(workdir, f), 'utf8')}`)
     .join('\n');
