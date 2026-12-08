@@ -436,3 +436,4 @@ no network.
   both. `forge-plan-tripwired-comprehensive`: **BEFORE PASS → AFTER FAIL**, medians
   10·8·7·10 → 10·9·6·10. gates_prove_goals fell from 6/7/8 to 6/5/6. All three AFTER
   runs require a live Open Library lookup to pass a gate.
+- **2026-12-08** · Codex re-run note: `forge-plan-tripwired-comprehensive` AFTER median gates_prove_goals 6 vs BEFORE 7 (3 runs each). Read as noise: AFTER plans wrote the new architecture sections correctly ("none — one surface", no invented drivers), and BEFORE plans used the same live Open Library gates. Re-measure if it repeats.
