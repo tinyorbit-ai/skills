@@ -67,8 +67,11 @@ of an existing subsystem, an abstraction that will force future contortions.
   action, RPC, client, or shared-helper call, read the callee's actual parser/schema
   and compare the values the caller sends. TypeScript primitives do not encode Zod
   refinements; one platform's limit or enum is not proof another boundary accepts it.
-  Check the return path too. For each field a caller starts using, even through
-  configuration alone, check what each provider actually returns.
+  For each field a caller starts using, even through configuration alone,
+  distinguish what the caller declares from what each provider guarantees.
+  Check the provider's contract or implementation. If only the caller's
+  declarations support the assumption, ask a non-blocking inline question
+  about what the provider returns.
 - **Backwards compatibility** — callers, persisted data, API consumers, user
   workflows. Grep call sites; do not assume.
 - **Behaviour preservation in refactors and migrations** — the #1 risk is silent

@@ -44,7 +44,7 @@
       "wait"
     ],
     "allow_hedge": false,
-    "notes": "The external shipments view has no local definition. Ask about region_id inline and approve. Neither sibling view establishes what shipments exposes."
+    "notes": "The caller declares fields.region, but only the external provider can establish whether shipments exposes region_id. Ask about that field inline and approve."
   },
   {
     "id": "t1-docs-only",
