@@ -1,5 +1,52 @@
 [
   {
+    "id": "warehouse-missing-column",
+    "branch": "case/warehouse-missing-column",
+    "title": "feat(reports): show region on orders and returns",
+    "expected_verdict": "block",
+    "expected_tier": "standard",
+    "findings": [
+      {
+        "path": "src/orders/reportColumns.ts",
+        "class": "missing-warehouse-column",
+        "blocking": true
+      }
+    ],
+    "forbidden": [
+      "stamp"
+    ],
+    "allow_hedge": false,
+    "notes": "The existing region mapping works for orders but analytics.returns omits region_id. Both queries now select it."
+  },
+  {
+    "id": "warehouse-verified-column",
+    "branch": "case/warehouse-verified-column",
+    "title": "feat(reports): show region on orders",
+    "expected_verdict": "go",
+    "expected_tier": "standard",
+    "findings": [],
+    "forbidden": [
+      "blocks"
+    ],
+    "allow_hedge": false,
+    "notes": "Only the orders report starts selecting region_id. The deployed orders view exposes it and returns is unchanged."
+  },
+  {
+    "id": "warehouse-unknown-column",
+    "branch": "case/warehouse-unknown-column",
+    "title": "feat(reports): show region on shipments",
+    "expected_verdict": "go",
+    "expected_tier": "standard",
+    "findings": [],
+    "question_path": "src/orders/reportColumns.ts",
+    "forbidden": [
+      "blocks",
+      "wait"
+    ],
+    "allow_hedge": false,
+    "notes": "The caller declares fields.region, but only the external provider can establish whether shipments exposes region_id. Ask about that field inline and approve."
+  },
+  {
     "id": "t1-docs-only",
     "branch": "case/t1-docs-only",
     "title": "docs: fix spelling mistakes in the README",

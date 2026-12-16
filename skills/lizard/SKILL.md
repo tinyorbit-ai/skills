@@ -151,7 +151,7 @@ guidance and any `--brief` file.
 | `grpc-protobuf` | `.proto`, gRPC services, generated clients, wire formats |
 | `localization` | locale files, translation keys, date/number formats, RTL, emails |
 | `serverless-lambda` | `lambdas/**`, `serverless.*`, SAM/CDK functions, packaging, IAM |
-| `sql-semantics` | `.sql` files or non-trivial embedded SQL |
+| `sql-semantics` | `.sql`, embedded SQL, or changes to generated queries via builders, report config or mappings |
 | `warehouse-cost-performance` | Snowflake/BigQuery/Redshift/Databricks models, partitions, full refresh |
 
 ## Procedure

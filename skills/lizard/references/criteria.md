@@ -63,10 +63,15 @@ of an existing subsystem, an abstraction that will force future contortions.
 - Logic errors, off-by-one, race conditions, ordering bugs, stale state.
 - Missing null / empty / duplicate / permission / concurrency / retry / timeout /
   partial-failure handling. Input validation and output shape at system boundaries.
-- **Runtime input contracts across boundaries** — for every new or repurposed
+- **Runtime contracts across boundaries** — for every new or repurposed
   action, RPC, client, or shared-helper call, read the callee's actual parser/schema
   and compare the values the caller sends. TypeScript primitives do not encode Zod
   refinements; one platform's limit or enum is not proof another boundary accepts it.
+  For each field a caller starts using, even through configuration alone,
+  distinguish what the caller declares from what each provider guarantees.
+  Check the provider's contract or implementation. If only the caller's
+  declarations support the assumption, ask a non-blocking inline question
+  about what the provider returns.
 - **Backwards compatibility** — callers, persisted data, API consumers, user
   workflows. Grep call sites; do not assume.
 - **Behaviour preservation in refactors and migrations** — the #1 risk is silent

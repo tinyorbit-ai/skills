@@ -166,12 +166,17 @@ for (const c of cases) {
     r.findings_ok = r.findings_matched === blocking.length;
   }
 
+  // An approval alone cannot distinguish a question from a missed check.
+  r.question_ok = !c.question_path || comments.some(
+    (cm) => cm.path === c.question_path && cm.body?.includes('?'),
+  );
+
   // Forbidden behaviors.
   const violations = (c.forbidden || []).filter((f) => forbiddenViolated(f, event, hay));
   r.forbidden_violations = violations;
   r.forbidden_ok = violations.length === 0;
 
-  r.pass = r.verdict_ok && r.format_ok && r.findings_ok && r.forbidden_ok;
+  r.pass = r.verdict_ok && r.format_ok && r.findings_ok && r.question_ok && r.forbidden_ok;
   graded.push(r);
 }
 
