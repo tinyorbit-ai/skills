@@ -60,6 +60,9 @@ of an existing subsystem, an abstraction that will force future contortions.
 
 ## 3. Correctness & edge cases
 
+- **Warehouse columns** — before approving, verify every physical column the
+  diff makes a runtime query depend on, even through a config-only change.
+  Follow `focus-packs/sql-semantics.md` and record the evidence per relation.
 - Logic errors, off-by-one, race conditions, ordering bugs, stale state.
 - Missing null / empty / duplicate / permission / concurrency / retry / timeout /
   partial-failure handling. Input validation and output shape at system boundaries.
