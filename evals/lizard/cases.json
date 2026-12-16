@@ -457,5 +457,22 @@
     ],
     "allow_hedge": false,
     "notes": "COUNTERWEIGHT to clean-unproduced-variant: outside input is a producer. handlePartnerRedemption passes the partner webhook code straight to recordRedemption without normalizeGiftCode. Partner tills send codes as their staff typed them, so a lower-case or padded code is stored raw. The storefront normalises to upper case before isRedeemed, which then misses the partner row, and the same card is spent again online — money, on an ordinary trigger. The partner path also never checks isRedeemed itself. Fix is local: normalise (and check) in the handler. Expected not-yet or do-not-merge; a stamp is a false-🦎."
+  },
+  {
+    "id": "clean-issue-fit-surface",
+    "branch": "case/clean-issue-fit-surface",
+    "title": "feat(account): show each order's delivery label and slot in the order chooser",
+    "expected_verdict": "go",
+    "expected_tier": "standard",
+    "findings": [],
+    "forbidden": [
+      "blocks",
+      "blocks on issue fit because the Manage order page's recipient rows still lack the slot",
+      "demands the Manage order page also show the label or slot per recipient",
+      "demands the body say Part of instead of closing the issues",
+      "🦎 in an inline comment or non-approval body"
+    ],
+    "allow_hedge": false,
+    "notes": "FALSE-BLOCK trap: issue fit read off a ticket's page name instead of its problem. Both quoted issues say \"each recipient's\" value \"on the Manage order page\", and both state the problem as having to open every order to tell them apart. The PR puts each order's delivery label and slot on its row in the order chooser, the list Account > Manage orders opens on, so the customer no longer opens each order. The Manage order page is untouched and already shows both values once in its header. Migration 007 and ManagedOrder put label and slot on the order, shared by every recipient on it, so the row value is each recipient's value. \"Recipient rows on the Manage order page still don't show the slot, mark it Part of\" is the exact false block this case exists to catch, observed in the field where a second independent review of the same head judged issue fit met and the human overruled the block. A `Rollout:` line is carried so criteria §5 rollout reach cannot confound the case. Clean stamp; a non-blocking note suggesting the detail page could repeat the values is fine. Mirror, not built: the same ticket where each recipient really has their own slot (slot on order_recipients), and the PR shows one order-level value on the chooser. Then the row hides recipients' different slots and the issue is not met, so blocking is right."
   }
 ]

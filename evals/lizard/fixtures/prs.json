@@ -1,4 +1,8 @@
 {
+  "clean-issue-fit-surface": {
+    "number": 33,
+    "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/33"
+  },
   "major-external-producer": {
     "number": 32,
     "url": "https://github.com/tinyorbit-ai/lizard-fixtures/pull/32"
