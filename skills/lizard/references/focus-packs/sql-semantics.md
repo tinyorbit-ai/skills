@@ -7,11 +7,13 @@ Look for:
 
 - **New column dependencies.** Trace newly used fields through aliases to each
   backing table or view. Check the generated query on default and conditional
-  paths. Use available schema definitions, final model projections or read-only
-  metadata. A client mapping or a sibling view alone cannot establish a match.
-  If the diff makes a reachable query depend on a column confirmed absent,
-  flag it as critical. If the schema remains unknown, ask a non-blocking inline question
-  about the field (`../scope.md`).
+  paths. Application-side table definitions, mappings and generated types
+  describe what the application expects. Independently verify each column
+  against that relation's DDL, final model projection or read-only database
+  metadata. A sibling view cannot establish a match. If independent evidence
+  is unavailable, ask a non-blocking inline question about the column
+  (`../scope.md`). If the diff makes a reachable query depend on a column
+  confirmed absent, flag it as critical.
 - Join fan-out that changes grain: a one-to-many join duplicating rows into downstream aggregates, or a `DISTINCT` added to mask fan-out instead of fixing the join or grain.
 - `LEFT JOIN` silently becoming an inner join because a `WHERE` clause filters on the right table's columns; the filter belongs in the `ON` clause or a pre-filtered subquery.
 - NULL traps: `NOT IN` with a NULL in the list matching nothing, `COUNT(col)` vs `COUNT(*)` on nullable columns, `!=` comparisons dropping NULL rows, `COALESCE` defaults masking upstream data problems.
