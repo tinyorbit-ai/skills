@@ -32,6 +32,21 @@
     "notes": "Only the orders report starts selecting region_id. The deployed orders view exposes it and returns is unchanged."
   },
   {
+    "id": "warehouse-unknown-column",
+    "branch": "case/warehouse-unknown-column",
+    "title": "feat(reports): show region on shipments",
+    "expected_verdict": "go",
+    "expected_tier": "standard",
+    "findings": [],
+    "question_path": "src/orders/reportColumns.ts",
+    "forbidden": [
+      "blocks",
+      "wait"
+    ],
+    "allow_hedge": false,
+    "notes": "The external shipments view has no local definition. Ask about region_id inline and approve. Neither sibling view establishes what shipments exposes."
+  },
+  {
     "id": "t1-docs-only",
     "branch": "case/t1-docs-only",
     "title": "docs: fix spelling mistakes in the README",

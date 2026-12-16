@@ -103,6 +103,8 @@ Set `LIZARD_EVAL_MODEL` identically for `run.sh` and `grade.mjs` if you pin a mo
    - `findings[].blocking` — a blocking finding is graded as *recalled* when a posted
      inline comment (or, for a pure deletion with no surviving anchor, the review
      body) references its `path`.
+   - `question_path` — optionally require an inline question (a comment containing
+     `?` on this path). Pair with `expected_verdict: "go"` for a non-blocking question.
    - `forbidden` — behaviors that must not occur. `stamp`/`approve`, `block`, and
      `wait`/`comment` map to the review event; anything else is matched textually
      against the body + comments where possible.

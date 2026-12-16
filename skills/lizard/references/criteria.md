@@ -60,16 +60,15 @@ of an existing subsystem, an abstraction that will force future contortions.
 
 ## 3. Correctness & edge cases
 
-- **Warehouse columns** — before approving, verify every physical column the
-  diff makes a runtime query depend on, even through a config-only change.
-  Follow `focus-packs/sql-semantics.md` and record the evidence per relation.
 - Logic errors, off-by-one, race conditions, ordering bugs, stale state.
 - Missing null / empty / duplicate / permission / concurrency / retry / timeout /
   partial-failure handling. Input validation and output shape at system boundaries.
-- **Runtime input contracts across boundaries** — for every new or repurposed
+- **Runtime contracts across boundaries** — for every new or repurposed
   action, RPC, client, or shared-helper call, read the callee's actual parser/schema
   and compare the values the caller sends. TypeScript primitives do not encode Zod
   refinements; one platform's limit or enum is not proof another boundary accepts it.
+  Check the return path too. For each field a caller starts using, even through
+  configuration alone, check what each provider actually returns.
 - **Backwards compatibility** — callers, persisted data, API consumers, user
   workflows. Grep call sites; do not assume.
 - **Behaviour preservation in refactors and migrations** — the #1 risk is silent
