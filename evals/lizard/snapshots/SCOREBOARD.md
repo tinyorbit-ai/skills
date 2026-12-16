@@ -121,3 +121,9 @@ a duplicate-email race as major). `trigger-codex-full` is 21/22 with false-🦎 
 `clean-checkout-change-signed-off` (not-yet: "nothing in checkout sets the flag"), is the same on the old
 skill under Codex, so it comes from the engine, not this change; the case passed under Claude on 2026-11-27.
 | 2026-12-07 | trigger-codex-r2 | codex:T1=gpt-6-luna:xhigh,T2=gpt-6.1-terra:medium,T3=gpt-6.1-terra:xhigh | 6/22 | 0 | 0 | 100% |
+| 2026-12-16 | try | default | 1/23 | 0 | 0 | 100% |
+
+`try` ran **only** the new `clean-issue-fit-surface` case, on the unchanged skill: it stamped
+with issue fit ✓, so the case passes. `grade.mjs` scores the 22 cases that did not run as
+errors, so read this row as 1/1. The field miss it records was one review of two; this run is
+one sample, so the case guards against a regression rather than proving the miss is fixed.
