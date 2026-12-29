@@ -1,5 +1,9 @@
 # Learnings
 
+- **2026-12-29 · phase 8 · confidence 10/10** — Derive the text pose at build time. Test its shape and colours independently because terminals can decline images even when all 729 packaged frames are correct.
+
+> review · phase 8 · tier standard · local review · 47 tests passed · strict types passed · preview, sheet and native playback checked
+
 - **2026-12-29 · phase 7 · confidence 10/10** — A second pass over a consumed pixel grid dropped part of the idle body. Encode shared paths once. Check that the single and repeated glance differ only in iteration count. See [[notes/2026-12-29-idle]].
 
 > review · phase 7 · tier standard · findings high/med/low 0/1/0 · passes 0–6 run · head ac48504 · diff patch-id:62d6bc3598 · terminal block green

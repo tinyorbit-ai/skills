@@ -14,3 +14,6 @@ A separate local package complicates upgrades. Recolouring the earlier sheets ke
 
 ## Consequences
 Rebuild with `node mods/prepare-hud.mjs` after editing sprites and check the generated artifacts before release. See [[architecture]].
+
+## Terminal and desktop reuse
+The full terminal silhouette comes from a 12 × 8 sample of the same resting pose. The two-row fallback keeps its own quadrant glyphs. The sprite sheet and frame index also serve as offline inputs to Deskling Personal. Their consumers do not need a third-party animation package.

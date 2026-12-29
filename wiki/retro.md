@@ -1,5 +1,9 @@
 # Retrospectives
 
+## 2026-12-29 — Retro (phases 1–8)
+
+The terminal silhouette outlived the prototype that supplied it. Sampling the approved idle frame during the build keeps the four feet and two-row height without a second drawing. Matching frame counts alone would miss a change to the pixels or their order. Keep the preview comparison and verify native playback on changes to the sheet. See [[decisions/0007-orbit]].
+
 ## 2026-12-29 — Retro (phases 1–7)
 
 The two prototypes became one HUD. The compact header now uses the same reviewer priority as the full pane. Shipping the animations with the plugin removed the private build step. The suite grew from 34 checks in phase 2 to 47 in phase 7. The recurring failures were differences between paint surfaces, especially when images were declined or played only once.

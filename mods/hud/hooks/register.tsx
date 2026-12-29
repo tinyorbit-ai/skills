@@ -511,7 +511,7 @@ export const register: Register = (on, options) => {
     // One row, always: the band never moves the prompt.
     const band: RenderElement = (
       <Box flexDirection="row" gap={1} width={width}>
-        <Text color="#f35b46">▐<Text backgroundColor="#f35b46" color="#0d0d0d">▪  ▪</Text>▌</Text>
+        <Text color="#ff6047">▐<Text backgroundColor="#ff6047" color="#08070b">▪  ▪</Text>▌</Text>
         <Text color="warning" bold>{short ? `${all.asks.length}?` : `${all.asks.length} need you`}</Text>
         {top !== undefined && (
           <Text wrap="truncate-end">

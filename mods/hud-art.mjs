@@ -13,7 +13,7 @@ const blinks = {
   search: 27, terminal: 39, grow: 13, mail: 32,
 }
 const colors = {
-  ...palette, r: 0xff6047, h: 0xff8664, k: 0x08070b, w: 0xffffff,
+  ...palette, h: 0xff8664, w: 0xffffff,
   t: 0x738aaf, l: 0xb5c6e2, j: 0x593534, u: 0x54f3c3, e: 0xffe6ae, o: 0x20243c,
 }
 const wave = (t, period, amount = 1) => Math.round(amount * Math.sin(t * 2 * Math.PI / period))

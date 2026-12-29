@@ -6,7 +6,7 @@ The early asset pipeline described here was superseded by [[decisions/0007-orbit
 The user chose the crew for both installed mods and supplied the Deskling reference. The Claude Code host installs each mod separately.
 
 ## Decision
-Use a small local grid per pose. Render the same pixels as SVG on desktop and half-block cells on the terminal. Keep portraits optional in layout. Preserve all text and controls. Attribute Busy Clawd and keep the upstream notice alongside each plugin.
+Use a small local grid per pose. Render the same pixels as SVG on desktop and half-block cells on the terminal. Keep portraits optional in layout. Preserve all text and controls.
 
 ## Why
 The frame is deterministic and needs no image files, shell, filesystem access or additional model. Test the same shapes under both renderers.

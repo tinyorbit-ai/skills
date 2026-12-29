@@ -3,6 +3,7 @@ export type SceneName = 'idle' | 'typing' | 'code' | 'review' | 'alarm' | 'book'
 type TerminalClip = { frames: string[]; order: number[] }
 type Scene = { still: string; animation: string; once?: string; terminal: TerminalClip }
 export const FPS = 15
+export const silhouette = ["..rrrrrrrr..","..rkrrrkrr..","rrrrrrrrrrrr","rrrrrrrrrrrr","..rrrrrrrr..","..rrrrrrrr..","..r.r..r.r..","..r.r..r.r.."]
 export const scenes: Record<SceneName, Scene> = {
   "idle": {
     "still": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 32\" shape-rendering=\"crispEdges\"><path fill=\"#ff6047\" d=\"M8 0h32v4h-32M8 4h6v20h-6M18 4h12v20h-12M34 4h6v20h-6M0 8h8v8h-8M14 8h4v16h-4M30 8h4v16h-4M40 8h8v8h-8M8 24h4v8h-4m8-8h4v8h-4m12-8h4v8h-4m8-8h4v8h-4\"/><path fill=\"#08070b\" d=\"M14 4h4v1h-4M30 4h4v1h-4M14 5h2v3h-2m3-3h1v3h-1M30 5h2v3h-2m3-3h1v3h-1M16 6h1v2h-1M32 6h1v2h-1\"/><path fill=\"#ffffff\" d=\"M16 5h1v1h-1M32 5h1v1h-1\"/></svg>",

@@ -1,5 +1,11 @@
 # Build log
 
+## Phase 8 — One portrait source
+**Branch** `phase/8-portrait-source` → `main` in HUD 0.5.1
+
+- Generate the two-row terminal portrait from the standing pose. The image and text paths share the new palette. Retired the prototype notice and kept the character credit. Updated [[architecture]] and [[decisions/0007-orbit]].
+- **Checks** — The animation build, marketplace validation, both sets of host types and all 47 HUD tests passed. All 729 frames matched the preview. The sheet and index still match the files used by Deskling.
+
 ## Phase 7 — Bundled animations
 **Branch:** `phase/7-orbit` → `main` in the HUD 0.5.0 release
 

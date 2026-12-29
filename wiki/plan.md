@@ -102,6 +102,18 @@
 **Verifiable gate:** `node mods/prepare-hud.mjs --check` and `EVALS_REQUIRE_CLI=1 node evals/static/validate.mjs` pass. Inspect the animations and verify the installed files.
 **Decisions:** [[decisions/0007-orbit]]
 
+## Phase 8 — One portrait source
+**Branch:** `phase/8-portrait-source`
+**Goal:** Keep the HUD and Deskling on the same approved art without an external prototype dependency.
+**Design:** follow DESIGN.md and [[decisions/0007-orbit]]
+**Design acceptance:** Keep all 729 frame pixels intact. Preserve the two-row text fallback and four feet.
+**Work:**
+- Derive the terminal silhouette from the new idle pose and align the palette.
+- Update the unused prototype attribution while retaining character ownership.
+- Check the release sheet and frame index against the existing consumer.
+**Verifiable gate:** `node mods/prepare-hud.mjs --check` and `EVALS_REQUIRE_CLI=1 node evals/static/validate.mjs` pass.
+**Decisions:** [[decisions/0007-orbit]]
+
 ## Review
 **Lock status:** locked
 **Size (before → after hardening):** phases 1→1 · risk contracts 1→1 · parts 4→4

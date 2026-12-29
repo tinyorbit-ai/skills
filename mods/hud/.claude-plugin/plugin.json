@@ -1,6 +1,6 @@
 {
   "name": "hud",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "One pane for the pixel crew, Lizard reviewers, questions, answers, links and jobs. Open with /hud. The optional turn reader uses a small model.",
   "author": {
     "name": "Matteo Hertel"

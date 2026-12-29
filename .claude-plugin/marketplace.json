@@ -9,7 +9,7 @@
     {
       "name": "hud",
       "description": "One pane for the pixel crew, Lizard reviewers, questions, answers, links and jobs. Open with /hud. The optional turn reader uses a small model.",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "source": "./mods/hud",
       "category": "productivity"
     },

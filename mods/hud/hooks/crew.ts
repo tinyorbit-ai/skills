@@ -1,5 +1,5 @@
 import { drawLizard, palette } from './sprites'
-import { scenes, type SceneName } from './scenes'
+import { scenes, silhouette, type SceneName } from './scenes'
 
 export type Role = 'Captain' | 'Builder' | 'Scout' | 'Tester' | 'Designer' | 'Reviewer' | 'Helper'
 export type Pose = 'ready' | 'working' | 'reading' | 'waiting' | 'coffee' | 'needs you' | 'done' | 'failed' | 'stopped'
@@ -28,8 +28,7 @@ const pixels = (role: Role, pose: Pose, second: boolean): number[] => {
     const desk = pose === 'working' && role !== 'Captain'
     const x = desk ? 0 : 4
     const y = 4 - lift
-    draw(x, y, '..rrrrrrrr..', '..rkrrrkrr..', 'rrrrrrrrrrrr', 'rrrrrrrrrrrr',
-      '..rrrrrrrr..', '..rrrrrrrr..', '..r.r..r.r..', '..r.r..r.r..')
+    draw(x, y, ...silhouette)
     if (pose === 'done') draw(x + 2, y, '.k...k', 'krk.krk')
     if (pose === 'working') {
       if (role === 'Captain') {

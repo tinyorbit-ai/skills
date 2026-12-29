@@ -793,8 +793,8 @@ test('inline has a real two-row Clawd even in a wide terminal and folds the sess
     const data = Uint8Array.from(atob(String(face?.props['cells'])), char => char.charCodeAt(0))
     expect(data.byteLength).toBe(6 * 2 * 12)
     const ink = new Uint32Array(data.buffer)
-    expect([...ink].filter(word => word === 0xf35b46).length).toBeGreaterThan(9)
-    expect([...ink].filter(word => word === 0x0d0d0d)).toHaveLength(2)
+    expect([...ink].filter(word => word === 0xff6047).length).toBeGreaterThan(9)
+    expect([...ink].filter(word => word === 0x08070b)).toHaveLength(2)
     // Two half-width eyes. Four feet with the same wide middle gap as the supplied portrait.
     expect(String.fromCharCode(...[...ink].filter((_, i) => i % 3 === 0))).toBe(' ▛█▛█ ▀▛▛▜▜▀')
   }
@@ -904,7 +904,7 @@ test('the full HUD keeps the supplied silhouette and eye placement', async ($, o
   const grid = Array<string>(20 * 14).fill('.')
   for (let i = 0; i < words.length / 3; i++) {
     const [glyph, fg, bg] = words.slice(i * 3, i * 3 + 3)
-    const ink = (v?: number) => v === 0xf35b46 ? 'r' : v === 0x0d0d0d ? 'k' : v === 0x01000000 ? '.' : '?'
+    const ink = (v?: number) => v === 0xff6047 ? 'r' : v === 0x08070b ? 'k' : v === 0x01000000 ? '.' : '?'
     const at = i % 20 + 40 * Math.floor(i / 20)
     grid[at] = ink(glyph === 0x2580 ? fg : bg)
     grid[at + 20] = ink(glyph === 0x2584 ? fg : bg)

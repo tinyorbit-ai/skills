@@ -29,7 +29,7 @@ At 10× the crew, bound the art and keep the list. At 100× the existing agent h
 
 ## Bundled animation
 
-The offline compiler in `mods/prepare-hud.mjs` renders the 15 timelines from `mods/hud-art.mjs`. The output is a PNG sheet and a JSON frame index for artists, a marketplace icon and a generated TypeScript module for Claude Code. The module contains individual PNGs and SVGs with a discrete CSS timeline. It retains one copy of each unique frame per clip. The generator rejects a clip exceeding the host SVG limit.
+The offline compiler in `mods/prepare-hud.mjs` renders the 15 timelines from `mods/hud-art.mjs`. The output is a PNG sheet and a JSON frame index for artists, a marketplace icon and a generated TypeScript module for Claude Code. The compiler samples the resting pose for the full terminal silhouette. The module contains individual PNGs and SVGs with a discrete CSS timeline. It retains one copy of each unique frame per clip. The generator rejects a clip exceeding the host SVG limit.
 
 The nine compact states use the same art as the full crew. Six other poses belong to individual agents. All artwork comes from the checkout. Runtime hooks need neither the sheet nor filesystem access. See [[decisions/0007-orbit]].
 

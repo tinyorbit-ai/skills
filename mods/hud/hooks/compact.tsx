@@ -45,9 +45,9 @@ export function compactHeader($: EngineInterface, e: RenderInput<'Pane'>, info: 
       ) : Raster && frame && 'cells' in frame ? (
         <Raster key="portrait" columns={MINI_WIDTH} rows={2} cells={frame.cells} />
       ) : scene === 'review' ? (
-        <Text backgroundColor="#98dc58" color="#0d0d0d"> ◔▟◉ </Text>
+        <Text backgroundColor="#98dc58" color="#08070b"> ◔▟◉ </Text>
       ) : (
-        <Text backgroundColor="#f35b46" color="#0d0d0d"> ▪ ▪ </Text>
+        <Text backgroundColor="#ff6047" color="#08070b"> ▪ ▪ </Text>
       )}
       <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
         <Box flexDirection="row" justifyContent="space-between" gap={1}>
