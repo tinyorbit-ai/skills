@@ -261,6 +261,12 @@ if (mods.length > 0 || existsSync(marketPath)) {
   for (const name of listedMods.keys()) {
     if (!mods.includes(name)) fail(`mod ${name}`, 'in marketplace.json but has no folder in mods/');
   }
+  if (!listedMods.has('hud') || listedMods.has('agent-atc') || existsSync(join(MODS_DIR, 'agent-atc'))) {
+    fail('mods: pixel crew', 'HUD is the only crew plugin. Remove the retired agent-atc.');
+  }
+  for (const file of ['hooks/crew.ts', 'NOTICE']) {
+    if (!existsSync(join(MODS_DIR, 'hud', file))) fail('mods: pixel crew', `missing ${file}`);
+  }
   const claude = (args, label) => {
     try {
       execSync(`claude ${args}`, { cwd: ROOT, timeout: 300_000, stdio: ['ignore', 'pipe', 'pipe'] });

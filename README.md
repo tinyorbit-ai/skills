@@ -94,10 +94,11 @@ and install through this repo's plugin marketplace:
 
 ```bash
 claude plugin marketplace add tinyorbit-ai/skills --sparse .claude-plugin mods
-claude plugin install agent-atc@tinyorbit     # /atc: live control pane for subagents
+claude plugin install hud@tinyorbit           # /hud opens the crew pane
 claude plugin install forge-gate@tinyorbit    # /gate: the forge phase gate, enforced
-claude plugin install hud@tinyorbit           # /hud: open questions, answers and links in one place
 ```
+
+See [the crew guide](./mods/hud/README.md) for the optional turn reader and migration from agent-atc.
 
 ## License
 

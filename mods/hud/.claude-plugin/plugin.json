@@ -1,12 +1,20 @@
 {
   "name": "hud",
-  "version": "0.2.0",
-  "description": "A heads-up display for the session: the questions Claude asked that you haven't answered, one-line answers to the questions you asked, every link and file it handed you, what is still running, heads-ups and the next step. A small model reads each finished turn. /hud opens the pane.",
-  "author": { "name": "Matteo Hertel" },
+  "version": "0.5.0",
+  "description": "One pane for the pixel crew, Lizard reviewers, questions, answers, links and jobs. Open with /hud. The optional turn reader uses a small model.",
+  "author": {
+    "name": "Matteo Hertel"
+  },
   "repository": "https://github.com/tinyorbit-ai/skills",
   "license": "MIT",
   "types": "./types/index.d.ts",
   "userConfig": {
+    "reader": {
+      "type": "boolean",
+      "title": "Read finished turns",
+      "description": "Use the reader model for questions, answers, resources and next steps. Each interactive turn uses about 1–3k extra tokens.",
+      "default": false
+    },
     "model": {
       "type": "string",
       "title": "Reader model",
@@ -15,8 +23,8 @@
     },
     "autoOpen": {
       "type": "boolean",
-      "title": "Open on first item",
-      "description": "Open the pane by itself when the HUD first has something to show (wide terminals only).",
+      "title": "Open on first activity",
+      "description": "Open the crew pane once when the first agent starts or the reader finds an item in a wide terminal.",
       "default": false
     },
     "band": {
@@ -27,8 +35,8 @@
     },
     "motion": {
       "type": "string",
-      "title": "Banner motion",
-      "description": "When the pane's banner moves: always, working (only while Claude works or a turn is read) or off.",
+      "title": "Banner and portrait motion",
+      "description": "Use working for activity and one idle glance, always for repeated glances and banner drift, or off for still artwork.",
       "default": "working"
     }
   }

@@ -1,0 +1,68 @@
+{
+  "width": 48,
+  "height": 32,
+  "columns": 27,
+  "fps": 15,
+  "clips": {
+    "idle": {
+      "start": 0,
+      "length": 60
+    },
+    "typing": {
+      "start": 60,
+      "length": 36
+    },
+    "code": {
+      "start": 96,
+      "length": 45
+    },
+    "review": {
+      "start": 141,
+      "length": 36
+    },
+    "alarm": {
+      "start": 177,
+      "length": 36
+    },
+    "book": {
+      "start": 213,
+      "length": 60
+    },
+    "think": {
+      "start": 273,
+      "length": 45
+    },
+    "done": {
+      "start": 318,
+      "length": 45
+    },
+    "failed": {
+      "start": 363,
+      "length": 36
+    },
+    "coffee": {
+      "start": 399,
+      "length": 60
+    },
+    "sleep": {
+      "start": 459,
+      "length": 60
+    },
+    "search": {
+      "start": 519,
+      "length": 45
+    },
+    "terminal": {
+      "start": 564,
+      "length": 60
+    },
+    "grow": {
+      "start": 624,
+      "length": 60
+    },
+    "mail": {
+      "start": 684,
+      "length": 45
+    }
+  }
+}

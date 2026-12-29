@@ -13,9 +13,8 @@ That matters for code that runs unsandboxed on every tool call.
 
 ```bash
 claude plugin marketplace add tinyorbit-ai/skills --sparse .claude-plugin mods   # once per machine
-claude plugin install agent-atc@tinyorbit
-claude plugin install forge-gate@tinyorbit
 claude plugin install hud@tinyorbit
+claude plugin install forge-gate@tinyorbit
 ```
 
 An installed mod loads in every Claude Code session on that machine, terminal and
@@ -29,9 +28,16 @@ Update: `claude plugin marketplace update tinyorbit && claude plugin update <nam
 
 | Mod | What it does | Notes |
 |---|---|---|
-| `agent-atc` | `/atc` pane: every subagent as a tree, what each is doing now, a live tool trail, a message box and Stop | Status line shows the running count: an agent `waiting` (on background work, a plan approval or a child) counts, an `idle` teammate doesn't. Auto-opens on the first spawn on wide terminals (`autoOpen` setting). Stop is `TaskStop` via `$.tool.call`; it works on background agents. "Quiet" = running with no tool call for 90s. |
+| [`hud`](hud/README.md) | `/hud` opens one pane for the pixel crew, approvals, questions, agent controls, answers, links, jobs and next steps. | The optional reader uses about 1–3k tokens per finished interactive turn. The closed pane has a one-row question band. |
 | `forge-gate` | Band above the prompt: the checked-out forge phase and whether its `**Verifiable gate:**` is green on this exact working tree. Checks every forge stage's `FORGE_RESULT … "gate":"green"` line against what actually ran (main session and subagents, phase found by number). With no result line it guards "phase done" phrases instead. `/gate` runs it | Phase = current branch matched against the `**Branch:**` lines of the root plan and every `wiki/projects/<slug>/plan.md`; a result line's `project` picks that plan; without one, off a phase branch, the branch HEAD came from does, or the only plan with that phase number (never a guess between two). Gate commands = backticked spans whose first word is a real executable; deploy/release/install/send/rm-style commands and `<placeholders>` are never run. Evidence = a Bash run where the gate command is a whole segment run in the repo root, with only `&&`/`;` before it and only `&&` after (a subagent's run needs an explicit `cd <root> &&`), finished in the foreground; or `/gate`, which asks first. Each run is pinned to the git tree id of the files before it ran (a throwaway index, `wiki/` left out), so commits don't change it but any edit does. Runs are kept per repo and command in `$.store`, whichever branch is out. A gate with no commands waits for the person's **Checked**. |
-| `hud` | `/hud` pane, and a one-row band above the prompt while a question waits: the questions Claude asked that you haven't answered, one-line answers to the questions you asked, every link and file it handed you, running background shells, heads-ups and the next step | A small model (`haiku`, the `model` setting) reads each finished main-loop turn after it ends: what you wrote and the final reply, about 1–3k tokens. Nothing is read where the session draws nowhere (`-p`, SDK workers). A closed `AskUserQuestion` dialog, a background `Bash` and the URL `gh pr create` prints are caught without the model. Reads run one at a time; the reader returns every question still open, and the rest close. Opens on its own only with `autoOpen` (off by default). On the desktop app only `https` links open; the rest copy on a press. The banner is a `Raster`, terminal only, repainted with `$.ui.blit`. |
+
+## Pixel crew
+
+From the repository root, run `claude --plugin-dir "$PWD/mods/hud"`. Open `/hud`. Disable the retired `agent-atc` before using HUD.
+
+Compact mode uses bundled PNG frames when the terminal accepts images. Otherwise it uses animated text. The full terminal strip uses half-block cells. Desktop uses animated SVG buttons. Test both surfaces explicitly. The current host can resolve Raster even on desktop, where it draws nothing.
+
+The [crew preview](crew.gif) shows all 15 animations. Edit `hud-art.mjs` and run `node mods/prepare-hud.mjs` from the repository root with Node 24 or newer. Commit the regenerated sheet, frame index, plugin icon and `hud/hooks/scenes.ts` together. Run `node mods/prepare-hud.mjs --check` to catch stale assets.
 
 ## Layout
 
@@ -85,7 +91,7 @@ mods/<name>/
   dismisses it and under `claude -p`, so catch it.
 - **The test kit can't stand in for `session.append`.** A test hook must call `next`,
   and nothing sits beneath it. Cover that path with a headless run instead.
-- **Claude Code prefixes a status line with the plugin's name** (`⚠ agent-atc: …`).
+- **Claude Code prefixes a status line with the plugin's name** (`⚠ hud: …`).
   Don't repeat the name in the text.
 - **Agents have a `waiting` status** while they block on their own background shell.
   Treat every status outside a known end set (completed, failed, killed, stopped) as live.

@@ -7,10 +7,10 @@
   },
   "plugins": [
     {
-      "name": "agent-atc",
-      "description": "Air-traffic control for subagents: a live pane listing every agent, what each one is doing now, and controls to message or stop one. Open it with /atc.",
-      "version": "0.1.0",
-      "source": "./mods/agent-atc",
+      "name": "hud",
+      "description": "One pane for the pixel crew, Lizard reviewers, questions, answers, links and jobs. Open with /hud. The optional turn reader uses a small model.",
+      "version": "0.5.0",
+      "source": "./mods/hud",
       "category": "productivity"
     },
     {
@@ -18,13 +18,6 @@
       "description": "Enforces the forge phase gate: shows whether the current phase's Verifiable gate is green on exactly the files you have, and sends back a forge stage whose FORGE_RESULT claims \"gate\":\"green\" when it isn't. /gate runs it.",
       "version": "0.1.1",
       "source": "./mods/forge-gate",
-      "category": "productivity"
-    },
-    {
-      "name": "hud",
-      "description": "A heads-up display for the session: the questions Claude asked that you haven't answered, one-line answers to the questions you asked, every link and file it handed you, what is still running, heads-ups and the next step. A small model reads each finished turn. /hud opens the pane.",
-      "version": "0.2.0",
-      "source": "./mods/hud",
       "category": "productivity"
     }
   ]
