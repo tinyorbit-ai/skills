@@ -31,6 +31,13 @@ answer them.
   process, repo or agent boundary is a contract. Its guard is a fixture or generated
   file both test suites load, so a change on one side goes red on the other. A
   prose agreement or an ADR is not a guard.
+- **Change order.** Core first: the rule, its limits and its edge cases, tested without
+  a client. Then the interface: names, inputs, outputs and errors that every client can
+  use as they are. Then all clients in the same change. List them before you start, and
+  include the docs, the help text and the skill an agent reads. Generate a client from
+  the core's own list where you can. Where you can't, a test that counts what each client
+  reaches goes red when one is forgotten. Parts that deploy separately still ship in
+  order, core first, and the work is done once the last client has it.
 - **Build the app once.** Wire services in one place. HTTP, MCP, CLI and workers
   receive the built app; none of them builds its own. If there is an adapter table
   (a tracker, a sender, a provider), every call goes through it.
@@ -62,6 +69,14 @@ Copies that drift:
 What held everywhere it existed: one fixture or generated file both suites load
 (the hermesOS canvas contract, safe-inbox's `test-vectors/`). Prose agreements and
 ADRs alone eroded.
+
+Clients that fell behind:
+
+- One app kept a single list of actions, and built its command line from that list. A new
+  action was a command at once. Its MCP tools were written by hand, so each new action
+  depended on someone remembering them.
+- The same app checked a paid limit where one kind of client came in. A new client came
+  in another way and skipped it. A limit belongs in the core.
 
 Monster files:
 
