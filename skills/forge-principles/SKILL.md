@@ -146,9 +146,12 @@ anything else is fixed.
 
 ### 14. Homes
 
-**Give every rule, data shape and piece of wiring one home, and every feature its own; a copy that can't call its home shares a test file that fails on drift.**
+**Give every rule, data shape and feature one home, and update all its clients in the same change; a copy that can't call home shares a test that fails on drift.**
 Surfaces (web, CLI, MCP, native, agent, worker, script) call the home. They don't hold the rule.
 
+- Change in this order: make the core solid, get its interface right, then update every
+  client at once. Docs and agent skills are clients too. Name any client you leave behind
+  in the hand-off, with the reason.
 - A copy across a language, process or repo boundary shares a fixture or generated file
   that both test suites load. Two plans agreeing in prose are two copies.
 - Build the app once and every entry point uses it. Nothing goes around an adapter table.
